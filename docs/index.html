@@ -72,6 +72,7 @@ header .st{font-size:13px;color:#b9b9b4;width:100%}
     <button type="button" data-p="indigo" title="Мягкий индиго" aria-label="Мягкий индиго" style="background:linear-gradient(135deg,#1e1b38 50%,#a5b4fc 50%)"></button>
     <button type="button" data-p="sand" title="Тёплый песок (мокко)" aria-label="Тёплый песок (мокко)" style="background:linear-gradient(135deg,#2a201b 50%,#f6ad7b 50%)"></button>
   </div>
+  <button type="button" class="thbtn" id="lang-btn" title="Switch language / Сменить язык" aria-label="Switch language">EN</button>
   <button type="button" class="thbtn" id="theme-btn" aria-label="Переключить тему"></button>
   <button class="pri" id="add">+ Новая жалоба</button>
   <div class="st" id="st">Загрузка…</div>
@@ -110,7 +111,10 @@ main{max-width:1400px;margin:auto;padding:20px}
 .meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 18px;margin:0 0 16px}
 .meta div{font-size:13px;color:var(--mute)}
 .meta div span{display:block;font-size:15px;color:var(--ink);overflow-wrap:anywhere}
-.txt{white-space:pre-wrap;background:var(--pan);border-radius:8px;padding:16px;max-height:55vh;overflow:auto;font-size:15px}
+.det,.det h2,.det p,.det .meta span,.det .txt{user-select:text;-webkit-user-select:text}
+.txt{white-space:pre-wrap;background:var(--pan);border-radius:8px;padding:16px;max-height:55vh;overflow:auto;font-size:15px;cursor:text}
+#sel-copy{position:fixed;z-index:80;display:none;background:var(--acc);color:var(--acc-ink);border:1px solid rgba(0,0,0,.15);border-radius:8px;padding:6px 12px;min-height:34px;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.22)}
+#sel-copy.on{display:inline-flex;align-items:center}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .empty{color:var(--mute);padding:30px 10px;text-align:center}
 .note{font-size:14px;color:var(--mute);margin:10px 0 0}
@@ -271,19 +275,192 @@ dialog label{font-size:14px;color:var(--mute);display:grid;gap:4px}
   <div class="acts"><button class="pri" id="io-ok">Добавить</button><button id="io-x">Закрыть</button></div>
 </div></dialog>
 <div id="toast" role="status"></div>
+<button type="button" id="sel-copy">Копировать выделенное</button>
 
 <script>
 (function(){
 'use strict';
-const DOCS=['Прайс-лист','Экспортная декларация','Ведомость'];
-const RES={win:'Успех',lose:'Неудача',wait:'В работе'};
-const SAMPLE=[
+const DOCS_RU=['Прайс-лист','Экспортная декларация','Ведомость'];
+const DOCS_EN=['Price list','Export declaration','Delivery sheet'];
+const I18N={
+  ru:{
+    title:'Банк жалоб',
+    h1a:'Банк ',h1b:'жалоб',
+    navBank:'Жалобы',navBuild:'Собрать по шаблону',navStats:'Статистика',
+    addBtn:'+ Новая жалоба',
+    fNum:'Номер ДТ или контракта',fNumPh:'например, 5123456',
+    fQ:'Поиск по тексту',fQPh:'например, вычеты',
+    fTopic:'Тема',fClient:'За кого писали',fOpp:'Против кого',
+    fRes:'Результат',fDocs:'Документы в анализе',
+    fFrom:'С даты',fTo:'По дату',fReset:'Сбросить фильтры',
+    allTopics:'Все темы',all:'Все',
+    perPage:'На странице',perAll:'Все',
+    buildH2:'Собрать жалобу',
+    buildSub:'Возьмите похожую старую жалобу и впишите новые данные: они заменятся во всём тексте сразу.',
+    buildBase:'Основа',buildChanges:'Что меняется',buildCustom:'Свои замены',
+    buildAdd:'+ Добавить замену',
+    buildHint:'Пунктиром в тексте отмечено то, что ещё осталось от старой жалобы, жёлтым — уже заменённое. Чтобы заменить другой фрагмент, выделите его в тексте справа и нажмите «+ Добавить замену».',
+    copyText:'Копировать текст',openWord:'Открыть в Word',saveAsNew:'Сохранить как новую жалобу',
+    statsH2:'Статистика',statsWinPct:p=>'Выиграно '+p+'% закрытых жалоб',
+    kpiTotal:'Всего',kpiWin:'Успех',kpiLose:'Неудача',kpiWait:'В работе',
+    byTopic:'Успех по темам',byOpp:'Успех против компаний',noData:'Нет данных',
+    bkH3:'Резервная копия и перенос',
+    bkSub:'Скопируйте все жалобы одним блоком или вставьте блок, чтобы добавить жалобы.',
+    expBtn:'Экспорт: скопировать все',impBtn:'Импорт',
+    bkServerNote:'Каждый день программа сама сохраняет копию всей базы в «Документы/Банк жалоб/Резервные копии» (последние 14 дней).',
+    trashH3:'Удалённые жалобы',trashSub:'Удалённые жалобы хранятся 30 дней, их можно вернуть.',
+    trashOnlyApp:'Доступно только в приложении.',trashEmpty:'Удалённых жалоб нет.',
+    edNew:'Новая жалоба',edEdit:'Редактировать жалобу',
+    lTitle:'Название',lTitlePh:'Коротко: суть жалобы',
+    lTopic:'Тема',lTopicPh:'например, Просрочка доставки',
+    lDate:'Дата',lClient:'За кого писали',lOpp:'Против кого',
+    lDt:'Номер ДТ',lContract:'Номер контракта',lRes:'Результат',
+    lDocs:'Документы в анализе',lDocx:'Другие документы (через запятую)',lDocxPh:'например, CMR, счёт-фактура',
+    lText:'Текст жалобы. Поля для замены пишите в фигурных скобках: {Компания-ответчик}',
+    lNotes:'Заметки (что сработало, на что обратить внимание)',
+    save:'Сохранить',cancel:'Отмена',close:'Закрыть',del:'Удалить',
+    delH2:'Удалить жалобу?',
+    delConfirm:t=>'«'+t+'» будет удалена. Вернуть её можно в течение 30 дней: «Статистика» → «Удалённые жалобы».',
+    histH2:'История изменений',histNote:t=>'«'+t+'». Версии хранятся 30 дней.',
+    histLoading:'Загружаю…',histEmpty:'Эту жалобу ещё не меняли — прежних версий нет.',
+    histOnlyApp:'История есть только в приложении',
+    showText:'Показать текст',hideText:'Скрыть текст',restore:'Восстановить',
+    expH2:'Экспорт',expNote:'Все жалобы одним блоком. Скопируйте и сохраните, например, в заметки или файл .json.',expOk:'Копировать',
+    impH2:'Импорт',impNote:'Вставьте блок, полученный через «Экспорт». Жалобы с теми же номерами обновятся, новые добавятся.',impFile:'или выберите файл .json',impOk:'Добавить',
+    res:{win:'Успех',lose:'Неудача',wait:'В работе'},
+    act:{edit:'до изменения',delete:'перед удалением',restore:'перед восстановлением'},
+    lbl:{title:'название',topic:'тема',date:'дата',client:'за кого',opp:'против кого',contract:'контракт',dt:'номер ДТ',docs:'документы',res:'результат',notes:'заметки',text:'текст'},
+    diffPrefix:'Отличается от текущей: ',diffSame:'Совпадает с текущей версией',
+    mTopic:'Тема',mDate:'Дата',mClient:'За кого',mOpp:'Против кого',mDt:'№ ДТ',mContract:'№ контракта',mDocs:'Документы',mNotes:'Заметки:',
+    useAsTpl:'Использовать как шаблон',edit:'Редактировать',history:'История',
+    emptyList:'Ничего не найдено. Попробуйте сбросить фильтры.',
+    emptyDet:'Выберите жалобу слева или добавьте новую.',
+    emptyBuild:'Пока нет жалоб для основы.',
+    shown:(a,b,n,tot)=>'Показаны '+a+'–'+b+' из '+n+(n<tot?' (всего в базе '+tot+')':''),
+    foundZero:tot=>'Найдено: 0 из '+tot,
+    dtPrefix:'ДТ ',untitled:'Без названия',copySuffix:' (новая)',
+    afDt:'Номер ДТ',afDtDate:'Дата регистрации ДТ',afDecDate:'Дата решения таможни',afContract:'Номер контракта',afContractDate:'Дата контракта',afClient:'Заявитель',
+    newValPh:'Новое значение',nowInText:(o,n)=>'Сейчас: '+o+' · в тексте '+n+' раз',notFoundText:'Не найдено в тексте',
+    noAutoFields:'Нечего подставить автоматически: добавьте свои замены ниже.',
+    custNone:'Пока нет.',custFind:'Что заменить',custVal:'На что',custRm:'Убрать замену',
+    copied:'Скопировано',copiedSel:'Фрагмент скопирован',copySelBtn:'Копировать выделенное',
+    copyFail:'Не удалось скопировать: выделите текст вручную',
+    wordOnlyApp:'Открыть в Word можно только в приложении',wordPrep:'Готовлю документ…',wordOpen:'Открываю в Word: ',wordFail:'Не удалось создать документ',
+    saved:'Сохранено',saveFail:'Не удалось сохранить, попробуйте ещё раз',deleted:'Удалено',delFail:'Не удалось удалить',
+    resSet:'Результат: ',restored:'Восстановлено: ',restoreFail:'Не удалось восстановить',
+    impBad:'Не получилось прочитать блок',impAdded:'Добавлено: ',loadFail:'Не удалось загрузить',
+    themeLight:'☀ Светлая',themeDark:'☾ Тёмная',themeLightTitle:'Включить светлую тему',themeDarkTitle:'Включить тёмную тему',
+    palNames:{yellow:'Классика (жёлтый и графит)',blue:'Спокойный синий',sage:'Шалфей (зелёный)',teal:'Морская волна',indigo:'Мягкий индиго',sand:'Тёплый песок (мокко)'},
+    stLocal:'Демо-режим: данные сохраняются только в вашем браузере. Пять жалоб — примеры для демонстрации (экспорт в Word, история версий и корзина работают в локальном приложении).',
+    stServer:'Сохраняется в базе на этом компьютере (complaints.db).',
+    stCloud:'Сохраняется в облаке: изменения видны на любом устройстве.',
+    stCloudSlow:'Облако отвечает медленно, показываю данные этого браузера.',
+    stCloudErr:'Нет доступа к облаку, сохраняю в этом браузере.'
+  },
+  en:{
+    title:'Complaint Bank',
+    h1a:'Complaint ',h1b:'Bank',
+    navBank:'Complaints',navBuild:'Template Builder',navStats:'Statistics',
+    addBtn:'+ New complaint',
+    fNum:'Declaration or contract #',fNumPh:'e.g. 5123456',
+    fQ:'Search text',fQPh:'e.g. demurrage',
+    fTopic:'Topic',fClient:'Client',fOpp:'Respondent',
+    fRes:'Outcome',fDocs:'Documents analysed',
+    fFrom:'From date',fTo:'To date',fReset:'Reset filters',
+    allTopics:'All topics',all:'All',
+    perPage:'Per page',perAll:'All',
+    buildH2:'Build from template',
+    buildSub:'Pick a similar past complaint and enter new details — they will be replaced throughout the text.',
+    buildBase:'Base complaint',buildChanges:'Auto-detected fields',buildCustom:'Custom replacements',
+    buildAdd:'+ Add replacement',
+    buildHint:'Dashed outline marks leftovers from the old complaint; highlighted text marks replaced values. To replace another fragment, select it in the text on the right and click "+ Add replacement".',
+    copyText:'Copy text',openWord:'Open in Word',saveAsNew:'Save as new complaint',
+    statsH2:'Statistics',statsWinPct:p=>p+'% of closed complaints won',
+    kpiTotal:'Total',kpiWin:'Won',kpiLose:'Lost',kpiWait:'Pending',
+    byTopic:'Success by topic',byOpp:'Success by respondent',noData:'No data',
+    bkH3:'Backup & transfer',
+    bkSub:'Copy all complaints as a single JSON block or paste a block to import.',
+    expBtn:'Export: copy all',impBtn:'Import',
+    bkServerNote:'A daily backup of the database is saved automatically to Documents/Банк жалоб/Резервные копии (last 14 copies kept).',
+    trashH3:'Deleted complaints',trashSub:'Deleted complaints are kept for 30 days and can be restored.',
+    trashOnlyApp:'Available in the desktop app only.',trashEmpty:'No deleted complaints.',
+    edNew:'New complaint',edEdit:'Edit complaint',
+    lTitle:'Title',lTitlePh:'Short summary of the complaint',
+    lTopic:'Topic',lTopicPh:'e.g. Delivery delay',
+    lDate:'Date',lClient:'Client',lOpp:'Respondent',
+    lDt:'Declaration #',lContract:'Contract #',lRes:'Outcome',
+    lDocs:'Documents analysed',lDocx:'Other documents (comma-separated)',lDocxPh:'e.g. CMR, commercial invoice',
+    lText:'Complaint text. Wrap template placeholders in curly braces: {Respondent Company}',
+    lNotes:'Notes (what worked, key arguments)',
+    save:'Save',cancel:'Cancel',close:'Close',del:'Delete',
+    delH2:'Delete complaint?',
+    delConfirm:t=>'"'+t+'" will be deleted. You can restore it within 30 days under Statistics → Deleted complaints.',
+    histH2:'Version history',histNote:t=>'"'+t+'". Versions are kept for 30 days.',
+    histLoading:'Loading…',histEmpty:'This complaint has not been edited yet — no previous versions.',
+    histOnlyApp:'Version history is available in the desktop app only',
+    showText:'Show text',hideText:'Hide text',restore:'Restore',
+    expH2:'Export',expNote:'All complaints as JSON. Copy and save to a note or .json file.',expOk:'Copy',
+    impH2:'Import',impNote:'Paste a JSON block from Export. Matching IDs will be updated and new ones added.',impFile:'or choose a .json file',impOk:'Import',
+    res:{win:'Won',lose:'Lost',wait:'Pending'},
+    act:{edit:'before edit',delete:'before deletion',restore:'before restore'},
+    lbl:{title:'title',topic:'topic',date:'date',client:'client',opp:'respondent',contract:'contract',dt:'declaration #',docs:'documents',res:'outcome',notes:'notes',text:'text'},
+    diffPrefix:'Differs from current: ',diffSame:'Matches current version',
+    mTopic:'Topic',mDate:'Date',mClient:'Client',mOpp:'Respondent',mDt:'Declaration #',mContract:'Contract #',mDocs:'Documents',mNotes:'Notes:',
+    useAsTpl:'Use as template',edit:'Edit',history:'History',
+    emptyList:'No matches found. Try resetting filters.',
+    emptyDet:'Select a complaint on the left or add a new one.',
+    emptyBuild:'No complaints available as a base yet.',
+    shown:(a,b,n,tot)=>'Showing '+a+'–'+b+' of '+n+(n<tot?' ('+tot+' total)':''),
+    foundZero:tot=>'Found: 0 of '+tot,
+    dtPrefix:'DT ',untitled:'Untitled',copySuffix:' (copy)',
+    afDt:'Declaration #',afDtDate:'Declaration date',afDecDate:'Decision date',afContract:'Contract #',afContractDate:'Contract date',afClient:'Applicant',
+    newValPh:'New value',nowInText:(o,n)=>'Current: '+o+' · '+n+' match(es)',notFoundText:'Not found in text',
+    noAutoFields:'Nothing detected automatically: add custom replacements below.',
+    custNone:'None yet.',custFind:'Find text',custVal:'Replace with',custRm:'Remove replacement',
+    copied:'Copied',copiedSel:'Selection copied',copySelBtn:'Copy selection',
+    copyFail:'Could not copy automatically — please copy manually',
+    wordOnlyApp:'Word export is available in the desktop app only',wordPrep:'Building document…',wordOpen:'Opening in Word: ',wordFail:'Could not create document',
+    saved:'Saved',saveFail:'Could not save, please try again',deleted:'Deleted',delFail:'Could not delete',
+    resSet:'Outcome: ',restored:'Restored: ',restoreFail:'Could not restore',
+    impBad:'Could not parse JSON block',impAdded:'Imported: ',loadFail:'Could not load',
+    themeLight:'☀ Light',themeDark:'☾ Dark',themeLightTitle:'Switch to light theme',themeDarkTitle:'Switch to dark theme',
+    palNames:{yellow:'Classic (Yellow & Graphite)',blue:'Calm Blue',sage:'Sage Green',teal:'Ocean Teal',indigo:'Soft Indigo',sand:'Warm Sand (Mocha)'},
+    stLocal:'Demo mode: data is stored locally in your browser. Five sample complaints are loaded for demonstration (Word export, version history and trash work in the desktop app).',
+    stServer:'Saved locally in SQLite database (complaints.db).',
+    stCloud:'Saved in the cloud: changes sync across devices.',
+    stCloudSlow:'Cloud is responding slowly; showing local browser data.',
+    stCloudErr:'Cloud unavailable; saving in this browser.'
+  }
+};
+
+let lang='ru';
+(function(){
+  try{
+    const q=new URLSearchParams(location.search).get('lang');
+    if(q==='en'||q==='ru'){lang=q;localStorage.setItem('zhb-lang',q)}
+    else{const s=localStorage.getItem('zhb-lang');if(s==='en'||s==='ru')lang=s}
+  }catch(e){}
+})();
+const T=k=>I18N[lang][k];
+const getDocs=()=>lang==='en'?DOCS_EN:DOCS_RU;
+const getRes=()=>I18N[lang].res;
+
+const SAMPLE_RU=[
 {id:'s1',title:'Просрочка доставки контейнера в Новороссийск',topic:'Просрочка доставки',date:'2026-10-14',client:'ООО «Северный Транзит»',opp:'ООО «ГрузЛайн»',contract:'СТ-2026/118',docs:['Ведомость','Экспортная декларация'],res:'win',notes:'Сработала ссылка на пункт о штрафе за каждый день просрочки и сверка дат по ведомости.',text:'Генеральному директору {Компания-ответчик}\nот {Компания-заявитель}\n\nПРЕТЕНЗИЯ\nо нарушении сроков доставки груза\n\nМежду {Компания-заявитель} и {Компания-ответчик} заключён договор № {Номер контракта} от {Дата договора}. По условиям договора груз должен был быть доставлен не позднее {Срок доставки}.\n\nФактически груз доставлен {Фактическая дата}, что подтверждается ведомостью приёма-передачи. Просрочка составила {Дней просрочки} дн.\n\nНа основании пункта {Пункт договора} договора просим в течение 10 рабочих дней выплатить неустойку в размере {Сумма неустойки} руб.\n\nПриложения: копия договора, ведомость, экспортная декларация.\n\n{Должность, ФИО}\n{Дата}'},
 {id:'s2',title:'Расхождение цены с прайс-листом при перевозке',topic:'Завышение стоимости',date:'2026-09-02',client:'АО «БалтЭкспедиция»',opp:'ООО «ТрансМаршрут»',contract:'БЭ-077',docs:['Прайс-лист'],res:'win',notes:'Перевозчик вернул разницу после приложенного прайс-листа на дату заявки.',text:'В {Компания-ответчик}\n\nПРЕТЕНЗИЯ\nо завышении стоимости услуг\n\nПо договору № {Номер контракта} {Компания-ответчик} оказало услуги перевозки по заявке от {Дата заявки}. Согласно действующему на дату заявки прайс-листу, стоимость составляет {Цена по прайсу} руб., однако выставлен счёт на {Цена в счёте} руб.\n\nПросим пересчитать стоимость и вернуть разницу {Разница} руб. в течение 10 дней.\n\nПриложения: прайс-лист, счёт, заявка.\n\n{Должность, ФИО}'},
 {id:'s3',title:'Повреждение груза при перевалке',topic:'Повреждение груза',date:'2026-07-21',client:'ООО «Восток-Карго»',opp:'ООО «ПортСервис»',contract:'ВК-2026/31',docs:['Ведомость'],res:'lose',notes:'Не хватило акта осмотра при приёмке: в ведомости нет отметки о повреждениях.',text:'В {Компания-ответчик}\n\nПРЕТЕНЗИЯ\nо возмещении ущерба\n\nПри перевалке груза по договору № {Номер контракта} повреждено {Что повреждено}. Повреждения обнаружены {Дата обнаружения}.\n\nСтоимость ущерба составляет {Сумма ущерба} руб. Просим возместить ущерб в течение 30 дней.\n\nПриложения: ведомость, фотографии, расчёт ущерба.'},
 {id:'s4',title:'Ошибки в экспортной декларации по вине брокера',topic:'Таможенное оформление',date:'2026-11-05',client:'ООО «Северный Транзит»',opp:'ООО «БрокерПро»',contract:'СТ-БП/09',docs:['Экспортная декларация','Прайс-лист'],res:'wait',notes:'',text:'В {Компания-ответчик}\n\nПРЕТЕНЗИЯ\n\nПо договору № {Номер контракта} {Компания-ответчик} подготовило экспортную декларацию № {Номер декларации}. В декларации допущена ошибка: {Описание ошибки}. Из-за этого груз простоял на таможне {Дней простоя} дн.\n\nПросим возместить расходы на простой в размере {Сумма} руб.\n\nПриложения: декларация, акт о простое.'},
 {id:'s5',title:'Недостача мест по ведомости',topic:'Недостача',date:'2026-05-30',client:'АО «БалтЭкспедиция»',opp:'ООО «ГрузЛайн»',contract:'БЭ-ГЛ/12',docs:['Ведомость'],res:'win',notes:'Ключевое: подпись водителя в ведомости о количестве мест.',text:'В {Компания-ответчик}\n\nПРЕТЕНЗИЯ\nо недостаче груза\n\nПо договору № {Номер контракта} принято к перевозке {Мест принято} мест, что подтверждается ведомостью с подписью водителя. При выдаче получено {Мест выдано} мест.\n\nПросим возместить стоимость недостающего груза {Сумма} руб.'}
 ];
+const SAMPLE_EN=[
+{id:'s1',title:'Container delivery delay to Port of Rotterdam',topic:'Delivery delay',date:'2026-10-14',client:'NorthLine Logistics Ltd',opp:'CargoBridge Freight',contract:'NL-2026/118',dt:'10131010/141026/5104218',docs:['Delivery sheet','Export declaration'],res:'win',notes:'Citing the daily penalty clause and matching handover dates on the delivery sheet secured full compensation.',text:'To: Managing Director, {Respondent Company}\nFrom: {Applicant Company}\n\nFORMAL CLAIM\nRegarding Late Delivery of Cargo\n\nUnder Agreement No. {Contract Number} dated {Contract Date}, {Respondent Company} undertook to deliver the shipment no later than {Due Date}.\n\nActual delivery took place on {Actual Date}, as confirmed by the signed delivery sheet, resulting in a delay of {Days Delayed} days.\n\nPursuant to Clause {Contract Clause}, we request payment of liquidated damages in the amount of {Penalty Amount} within 10 business days.\n\nEnclosures: copy of contract, delivery sheet, export declaration.\n\n{Title, Full Name}\n{Date}'},
+{id:'s2',title:'Freight invoice discrepancy against agreed tariff',topic:'Overcharging',date:'2026-09-02',client:'BalticForwarding Co.',opp:'TransRoute Carriers',contract:'BF-077',dt:'',docs:['Price list'],res:'win',notes:'Carrier refunded the overcharge once the dated tariff sheet was attached.',text:'To: {Respondent Company}\n\nFORMAL CLAIM\nRegarding Freight Rate Overcharge\n\nUnder Contract No. {Contract Number}, {Respondent Company} provided transport services for order dated {Order Date}. Per the tariff valid on the order date, the agreed rate is {Tariff Rate}, whereas invoice was issued for {Invoiced Amount}.\n\nWe request a revised invoice and refund of the difference of {Difference Amount} within 10 days.\n\nEnclosures: price list, invoice, transport order.\n\n{Title, Full Name}'},
+{id:'s3',title:'Cargo damage during terminal transshipment',topic:'Cargo damage',date:'2026-07-21',client:'EastWay Cargo LLC',opp:'PortService Terminal',contract:'EW-2026/31',dt:'',docs:['Delivery sheet'],res:'lose',notes:'Missing joint inspection report at handover — delivery sheet had no damage remarks.',text:'To: {Respondent Company}\n\nFORMAL CLAIM\nRegarding Cargo Damage Compensation\n\nDuring transshipment under Contract No. {Contract Number}, damage occurred to {Damaged Item}. The damage was discovered on {Discovery Date}.\n\nThe assessed loss amounts to {Loss Amount}. We request reimbursement within 30 days.\n\nEnclosures: delivery sheet, photographs, loss calculation.'},
+{id:'s4',title:'Export declaration errors causing customs hold',topic:'Customs clearance',date:'2026-11-05',client:'NorthLine Logistics Ltd',opp:'BrokerPro Customs',contract:'NL-BP/09',dt:'10131010/051126/5198821',docs:['Export declaration','Price list'],res:'wait',notes:'',text:'To: {Respondent Company}\n\nFORMAL CLAIM\n\nUnder Contract No. {Contract Number}, {Respondent Company} filed Export Declaration No. {Declaration Number}. The filing contained the following error: {Error Description}, causing a customs hold of {Hold Days} days.\n\nWe request reimbursement of demurrage and storage costs in the amount of {Amount}.\n\nEnclosures: export declaration, demurrage statement.'},
+{id:'s5',title:'Shortage of packages upon delivery',topic:'Shortage',date:'2026-05-30',client:'BalticForwarding Co.',opp:'CargoBridge Freight',contract:'BF-CB/12',dt:'',docs:['Delivery sheet'],res:'win',notes:'Key evidence: driver signature confirming initial package count on the delivery sheet.',text:'To: {Respondent Company}\n\nFORMAL CLAIM\nRegarding Cargo Shortage\n\nUnder Contract No. {Contract Number}, {Packages Accepted} packages were accepted for carriage as confirmed by the driver-signed delivery sheet. Only {Packages Delivered} packages were delivered at destination.\n\nWe request compensation for the missing cargo in the amount of {Amount}.'}
+];
+const getSample=()=>lang==='en'?SAMPLE_EN:SAMPLE_RU;
+
 const $=s=>document.querySelector(s);
 // Старые версии Safari не знают <dialog>: тогда открываем и закрываем его вручную
 const openD=d=>{try{d.showModal()}catch(e){d.setAttribute('open','');d.classList.add('fb')}};
@@ -294,14 +471,18 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const t=new Date();return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())};
 const allMatches=(s,re)=>{const r=new RegExp(re.source,'g'),out=[];let m;while((m=r.exec(s)))out.push(m[1]);return out};
-const PH=/\{([^{}\n]{1,60})\}/g;
-const norm=it=>({id:String(it.id||uid()),title:String(it.title||'Без названия'),topic:String(it.topic||''),date:String(it.date||''),client:String(it.client||''),opp:String(it.opp||''),contract:String(it.contract||''),dt:String(it.dt||''),docs:Array.isArray(it.docs)?it.docs.map(String):[],res:RES[it.res]?it.res:'wait',notes:String(it.notes||''),text:String(it.text||'')});
+const PH=/\{([^\{\}\n]{1,60})\}/g;
+const norm=it=>({id:String(it.id||uid()),title:String(it.title||T('untitled')),topic:String(it.topic||''),date:String(it.date||''),client:String(it.client||''),opp:String(it.opp||''),contract:String(it.contract||''),dt:String(it.dt||''),docs:Array.isArray(it.docs)?it.docs.map(String):[],res:['win','lose','wait'].includes(it.res)?it.res:'wait',notes:String(it.notes||''),text:String(it.text||'')});
 
 let items=[],db=null,mode='local',sel=null,editId=null,delId=null,ioMode='imp';
 const f={q:'',num:'',topic:'',client:'',opp:'',res:'',docs:[],from:'',to:''};
 const digits=s=>String(s).toLowerCase().replace(/[^0-9a-zа-яё]/g,'');
 
-function loadLocal(){try{const s=localStorage.getItem('zhb-items');items=s?JSON.parse(s).map(norm):SAMPLE.map(norm)}catch(e){items=SAMPLE.map(norm)}}
+function isUntouchedSample(arr){
+  const j=JSON.stringify(arr.map(norm));
+  return j===JSON.stringify(SAMPLE_RU.map(norm))||j===JSON.stringify(SAMPLE_EN.map(norm));
+}
+function loadLocal(){try{const s=localStorage.getItem('zhb-items');items=s?JSON.parse(s).map(norm):getSample().map(norm)}catch(e){items=getSample().map(norm)}}
 function saveLocal(){try{localStorage.setItem('zhb-items',JSON.stringify(items))}catch(e){}}
 async function api(method,path,body){
   const r=await fetch('/api/complaints'+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
@@ -322,17 +503,95 @@ async function remove(id){
   items=items.filter(x=>x.id!==id);saveLocal();render();
 }
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
-// Word собирает сервер: он сохраняет .docx в «Экспорт» и сам открывает его
 async function toWord(text,dt,title){
-  if(mode!=='server'){toast('Открыть в Word можно только в приложении');return}
-  toast('Готовлю документ…');
+  if(mode!=='server'){toast(T('wordOnlyApp'));return}
+  toast(T('wordPrep'));
   try{const r=await fetch('/api/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text,dt:dt||'',title:title||''})});
-    if(!r.ok)throw new Error(r.status);const d=await r.json();toast('Открываю в Word: '+d.name)}
-  catch(e){toast('Не удалось создать документ ('+e.message+')')}
+    if(!r.ok)throw new Error(r.status);const d=await r.json();toast(T('wordOpen')+d.name)}
+  catch(e){toast(T('wordFail')+' ('+e.message+')')}
 }
-async function copy(text){try{await navigator.clipboard.writeText(text);toast('Скопировано')}catch(e){toast('Не удалось скопировать: выделите текст вручную')}}
-const allDocs=()=>[...new Set([...DOCS,...[].concat(...items.map(x=>x.docs))])];
-const uniq=k=>[...new Set(items.map(x=>x[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
+async function copy(text,msg){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);toast(msg||T('copied'));return}
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+    toast(msg||T('copied'));
+  }catch(e){toast(T('copyFail'))}
+}
+const allDocs=()=>[...new Set([...getDocs(),...[].concat(...items.map(x=>x.docs))])];
+const uniq=k=>[...new Set(items.map(x=>x[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,lang));
+
+function updateStatus(){
+  if(mode==='server')$('#st').textContent=T('stServer');
+  else if(mode==='cloud')$('#st').textContent=T('stCloud');
+  else $('#st').textContent=T('stLocal');
+}
+
+function setLabelText(inputSel,text){
+  const el=$(inputSel);if(!el||!el.parentNode)return;
+  const lbl=el.parentNode;
+  for(let n of lbl.childNodes){if(n.nodeType===3&&n.textContent.trim()){n.textContent=text;return}}
+}
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.title=T('title');
+  const h1=$('header h1');if(h1)h1.innerHTML=esc(T('h1a'))+'<span>'+esc(T('h1b'))+'</span>';
+  const lb=$('#lang-btn');if(lb)lb.textContent=lang==='ru'?'EN':'RU';
+  const navMap={bank:'navBank',build:'navBuild',stats:'navStats'};
+  document.querySelectorAll('nav a[data-v]').forEach(a=>a.textContent=T(navMap[a.dataset.v]));
+  $('#add').textContent=T('addBtn');
+  setLabelText('#f-num',T('fNum'));$('#f-num').placeholder=T('fNumPh');
+  setLabelText('#f-q',T('fQ'));$('#f-q').placeholder=T('fQPh');
+  setLabelText('#f-topic',T('fTopic'));
+  setLabelText('#f-client',T('fClient'));
+  setLabelText('#f-opp',T('fOpp'));
+  $('#f-res').previousElementSibling.textContent=T('fRes');
+  $('#f-docs').previousElementSibling.textContent=T('fDocs');
+  setLabelText('#f-from',T('fFrom'));setLabelText('#f-to',T('fTo'));
+  $('#f-reset').textContent=T('fReset');
+  setLabelText('#pg-size',T('perPage'));
+  const optAll=$('#pg-size option[value="0"]');if(optAll)optAll.textContent=T('perAll');
+  $('#v-build h2').textContent=T('buildH2');
+  $('#v-build h2').nextElementSibling.textContent=T('buildSub');
+  setLabelText('#t-base',T('buildBase'));
+  const secs=document.querySelectorAll('#v-build .sec');
+  if(secs[0])secs[0].textContent=T('buildChanges');
+  if(secs[1])secs[1].textContent=T('buildCustom');
+  $('#t-add').textContent=T('buildAdd');
+  $('#v-build .hint').textContent=T('buildHint');
+  $('#t-copy').textContent=T('copyText');
+  $('#t-word').textContent=T('openWord');
+  $('#t-save').textContent=T('saveAsNew');
+  const barH3=document.querySelectorAll('#v-stats .bars h3');
+  if(barH3[0])barH3[0].textContent=T('byTopic');
+  if(barH3[1])barH3[1].textContent=T('byOpp');
+  const dataBlocks=document.querySelectorAll('#v-stats .data');
+  if(dataBlocks[0]){dataBlocks[0].querySelector('h3').textContent=T('bkH3');dataBlocks[0].querySelector('p').textContent=T('bkSub')}
+  if(dataBlocks[1]){dataBlocks[1].querySelector('h3').textContent=T('trashH3');dataBlocks[1].querySelector('p').textContent=T('trashSub')}
+  $('#exp').textContent=T('expBtn');$('#imp').textContent=T('impBtn');
+  setLabelText('#e-title',T('lTitle'));$('#e-title').placeholder=T('lTitlePh');
+  setLabelText('#e-topic',T('lTopic'));$('#e-topic').placeholder=T('lTopicPh');
+  setLabelText('#e-date',T('lDate'));setLabelText('#e-client',T('lClient'));
+  setLabelText('#e-opp',T('lOpp'));setLabelText('#e-dt',T('lDt'));
+  setLabelText('#e-contract',T('lContract'));setLabelText('#e-res',T('lRes'));
+  const resOpts=getRes();
+  document.querySelectorAll('#e-res option').forEach(o=>o.textContent=resOpts[o.value]||o.value);
+  $('#e-docs').previousElementSibling.textContent=T('lDocs');
+  setLabelText('#e-docx',T('lDocx'));$('#e-docx').placeholder=T('lDocxPh');
+  setLabelText('#e-text',T('lText'));setLabelText('#e-notes',T('lNotes'));
+  $('#ed-f button[type=submit]').textContent=T('save');$('#ed-x').textContent=T('cancel');
+  $('#cf h2').textContent=T('delH2');$('#cf-ok').textContent=T('del');$('#cf-x').textContent=T('cancel');
+  $('#hist h2').textContent=T('histH2');$('#hist-x').textContent=T('close');
+  setLabelText('#io-file',T('impFile'));$('#io-x').textContent=T('close');
+  $('#sel-copy').textContent=T('copySelBtn');
+  const pn=T('palNames');
+  document.querySelectorAll('#pal button[data-p]').forEach(b=>{const n=pn[b.dataset.p];if(n){b.title=n;b.setAttribute('aria-label',n)}});
+  syncThemeBtn();
+  updateStatus();
+}
 
 function filtered(){
   const q=f.q.trim().toLowerCase();
@@ -345,44 +604,45 @@ function filtered(){
 }
 function fillSel(el,vals,all){const v=el.value;el.innerHTML='<option value="">'+all+'</option>'+vals.map(x=>'<option>'+esc(x)+'</option>').join('');el.value=vals.includes(v)?v:''}
 function renderFilters(){
-  fillSel($('#f-topic'),uniq('topic'),'Все темы');fillSel($('#f-client'),uniq('client'),'Все');fillSel($('#f-opp'),uniq('opp'),'Все');
-  $('#f-res').innerHTML=[['','Все'],...Object.entries(RES)].map(([k,v])=>'<button data-r="'+k+'" aria-pressed="'+(f.res===k)+'">'+v+'</button>').join('');
+  const RES=getRes();
+  fillSel($('#f-topic'),uniq('topic'),T('allTopics'));fillSel($('#f-client'),uniq('client'),T('all'));fillSel($('#f-opp'),uniq('opp'),T('all'));
+  $('#f-res').innerHTML=[['',T('all')],...Object.entries(RES)].map(([k,v])=>'<button data-r="'+k+'" aria-pressed="'+(f.res===k)+'">'+v+'</button>').join('');
   $('#f-docs').innerHTML=allDocs().map(d=>'<button data-d="'+esc(d)+'" aria-pressed="'+f.docs.includes(d)+'">'+esc(d)+'</button>').join('');
   ['topic','client','opp'].forEach(k=>{$('#dl-'+k).innerHTML=uniq(k).map(x=>'<option value="'+esc(x)+'">').join('')});
 }
-const badge=r=>'<span class="badge b-'+r+'">'+RES[r]+'</span>';
+const badge=r=>'<span class="badge b-'+r+'">'+getRes()[r]+'</span>';
 let page=0,per=10,lastKey='';
 try{const s=localStorage.getItem('zhb-per');if(s!==null&&['0','5','10','15'].includes(s))per=+s}catch(e){}
 function renderList(){
   const L=filtered();
   const key=JSON.stringify(f);
-  if(key!==lastKey){lastKey=key;page=0}            // фильтр поменялся — с первой страницы
+  if(key!==lastKey){lastKey=key;page=0}
   const size=per||L.length||1, pages=Math.max(1,Math.ceil(L.length/size));
   const si=L.findIndex(x=>x.id===sel);
   if(si<0){sel=null}
-  else if(Math.floor(si/size)!==page&&!renderList.paging){page=Math.floor(si/size)}  // открытую жалобу держим на экране
+  else if(Math.floor(si/size)!==page&&!renderList.paging){page=Math.floor(si/size)}
   page=Math.min(page,pages-1);
   const P=L.slice(page*size,page*size+size);
   if(!sel||!P.some(x=>x.id===sel))sel=P.length?P[0].id:null;
   const from=L.length?page*size+1:0,to=page*size+P.length;
-  $('#cnt').textContent=L.length?'Показаны '+from+'–'+to+' из '+L.length+(L.length<items.length?' (всего в базе '+items.length+')':''):'Найдено: 0 из '+items.length;
-  $('#list').innerHTML=P.length?P.map(x=>'<button class="card" data-id="'+esc(x.id)+'"'+(x.id===sel?' aria-current="true"':'')+'><b>'+esc(x.title)+'</b><small>'+esc(x.client||'—')+' → '+esc(x.opp||'—')+' · '+fmtD(x.date)+'</small><span>'+badge(x.res)+' <small>'+esc(x.topic)+(x.dt?' · ДТ '+esc(x.dt):(x.contract?' · № '+esc(x.contract):''))+'</small></span></button>').join(''):'<div class="empty">Ничего не найдено. Попробуйте сбросить фильтры.</div>';
-  // кнопки страниц: первая, последняя и соседние с текущей
+  $('#cnt').textContent=L.length?T('shown')(from,to,L.length,items.length):T('foundZero')(items.length);
+  $('#list').innerHTML=P.length?P.map(x=>'<button class="card" data-id="'+esc(x.id)+'"'+(x.id===sel?' aria-current="true"':'')+'><b>'+esc(x.title)+'</b><small>'+esc(x.client||'—')+' → '+esc(x.opp||'—')+' · '+fmtD(x.date)+'</small><span>'+badge(x.res)+' <small>'+esc(x.topic)+(x.dt?' · '+T('dtPrefix')+esc(x.dt):(x.contract?' · № '+esc(x.contract):''))+'</small></span></button>').join(''):'<div class="empty">'+esc(T('emptyList'))+'</div>';
   if(pages<2){$('#pager').innerHTML='';return}
   const nums=[...new Set([0,pages-1,page-1,page,page+1].filter(n=>n>=0&&n<pages))].sort((a,b)=>a-b);
-  let html='<button data-pg="'+(page-1)+'"'+(page?'':' disabled')+' aria-label="Предыдущая страница">‹</button>';
+  let html='<button data-pg="'+(page-1)+'"'+(page?'':' disabled')+' aria-label="Prev">‹</button>';
   nums.forEach((n,i)=>{if(i&&n-nums[i-1]>1)html+='<span>…</span>';html+='<button data-pg="'+n+'"'+(n===page?' aria-current="page"':'')+'>'+(n+1)+'</button>'});
-  html+='<button data-pg="'+(page+1)+'"'+(page<pages-1?'':' disabled')+' aria-label="Следующая страница">›</button>';
+  html+='<button data-pg="'+(page+1)+'"'+(page<pages-1?'':' disabled')+' aria-label="Next">›</button>';
   $('#pager').innerHTML=html;
 }
-const hl=t=>esc(t).replace(/\{([^{}\n]{1,60})\}/g,'<mark>{$1}</mark>');
+const hl=t=>esc(t).replace(/\{([^\{\}\n]{1,60})\}/g,'<mark>{$1}</mark>');
 function renderDet(){
   const x=items.find(i=>i.id===sel);
-  if(!x){$('#det').innerHTML='<div class="empty">Выберите жалобу слева или добавьте новую.</div>';return}
-  const m=[['Тема',x.topic],['Дата',fmtD(x.date)],['За кого',x.client],['Против кого',x.opp],['№ ДТ',x.dt],['№ контракта',x.contract],['Документы',x.docs.join(', ')]];
-  $('#det').innerHTML='<h2>'+esc(x.title)+'</h2><div class="chips" style="margin-bottom:14px" aria-label="Результат">'+Object.entries(RES).map(([k,v])=>'<button data-res="'+k+'" aria-pressed="'+(x.res===k)+'">'+v+'</button>').join('')+'</div><div class="meta">'+m.map(([k,v])=>'<div>'+k+'<span>'+esc(v||'—')+'</span></div>').join('')+'</div>'
-   +(x.notes?'<p style="margin:0 0 14px"><b>Заметки:</b> '+esc(x.notes)+'</p>':'')
-   +'<div class="txt">'+hl(x.text)+'</div><div class="acts"><button class="pri" data-a="copy">Копировать текст</button><button data-a="word">Открыть в Word</button><button data-a="use">Использовать как шаблон</button><button data-a="edit">Редактировать</button><button data-a="hist">История</button><button data-a="del">Удалить</button></div>';
+  if(!x){$('#det').innerHTML='<div class="empty">'+esc(T('emptyDet'))+'</div>';return}
+  const RES=getRes();
+  const m=[[T('mTopic'),x.topic],[T('mDate'),fmtD(x.date)],[T('mClient'),x.client],[T('mOpp'),x.opp],[T('mDt'),x.dt],[T('mContract'),x.contract],[T('mDocs'),x.docs.join(', ')]];
+  $('#det').innerHTML='<h2>'+esc(x.title)+'</h2><div class="chips" style="margin-bottom:14px" aria-label="'+esc(T('fRes'))+'">'+Object.entries(RES).map(([k,v])=>'<button data-res="'+k+'" aria-pressed="'+(x.res===k)+'">'+v+'</button>').join('')+'</div><div class="meta">'+m.map(([k,v])=>'<div>'+esc(k)+'<span>'+esc(v||'—')+'</span></div>').join('')+'</div>'
+   +(x.notes?'<p style="margin:0 0 14px"><b>'+esc(T('mNotes'))+'</b> '+esc(x.notes)+'</p>':'')
+   +'<div class="txt">'+hl(x.text)+'</div><div class="acts"><button class="pri" data-a="copy">'+esc(T('copyText'))+'</button><button data-a="word">'+esc(T('openWord'))+'</button><button data-a="use">'+esc(T('useAsTpl'))+'</button><button data-a="edit">'+esc(T('edit'))+'</button><button data-a="hist">'+esc(T('history'))+'</button><button data-a="del">'+esc(T('del'))+'</button></div>';
 }
 function renderBase(){
   const s=$('#t-base'),v=s.value;
@@ -394,99 +654,96 @@ function renderBase(){
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const flex=(s,keep)=>s.split('').filter(c=>keep.test(c)).map(reEsc).join('[\\s\\u00a0\\u00ad-]*');
 let tf=[],tc=[];
-// Ищет в старой жалобе то, что обычно меняется от жалобы к жалобе
 function autoFields(x){
   const F=[];
-  const add=(label,re,orig)=>{try{const r=new RegExp(re,'gi');const n=(x.text.match(r)||[]).length;F.push({label,re:r,orig,n,value:''})}catch(e){}};
+  const add=(key,label,re,orig)=>{try{const r=new RegExp(re,'gi');const n=(x.text.match(r)||[]).length;F.push({key,label,re:r,orig,n,value:''})}catch(e){}};
   if(x.dt){
-    const core=x.dt.replace(/[\s ]/g,'');
-    add('Номер ДТ',flex(core,/[0-9a-zа-яё\/]/i),core);
+    const core=x.dt.replace(/[\s\u00a0]/g,'');
+    add('dt',T('afDt'),flex(core,/[0-9a-zа-яё\/]/i),core);
     const m=core.match(/\/(\d\d)(\d\d)(\d\d)\//);
-    if(m){const d=m[1]+'.'+m[2]+'.20'+m[3];add('Дата регистрации ДТ',reEsc(d),d)}
+    if(m){const d=m[1]+'.'+m[2]+'.20'+m[3];add('dtDate',T('afDtDate'),reEsc(d),d)}
   }
-  if(x.date){const d=fmtD(x.date);add('Дата решения таможни',reEsc(d),d)}
+  if(x.date){const d=fmtD(x.date);add('decDate',T('afDecDate'),reEsc(d),d)}
   if(x.contract){
-    const [num,dt]=x.contract.split(/\s+от\s+/);
-    if(num&&num.replace(/[^0-9a-zа-яё]/gi,'').length>2)add('Номер контракта',flex(num,/[0-9a-zа-яё\/]/i),num);
-    if(dt&&/^\d\d\.\d\d\.\d{4}$/.test(dt))add('Дата контракта',reEsc(dt),dt);
+    const [num,dt]=x.contract.split(/\s+(?:от|dated)\s+/i);
+    if(num&&num.replace(/[^0-9a-zа-яё]/gi,'').length>2)add('contract',T('afContract'),flex(num,/[0-9a-zа-яё\/]/i),num);
+    if(dt&&/^\d\d\.\d\d\.\d{4}$/.test(dt))add('contractDate',T('afContractDate'),reEsc(dt),dt);
   }
-  if(x.client)add('Заявитель',reEsc(x.client),x.client);
-  [...new Set(allMatches(x.text,PH))].forEach(n=>add('{'+n+'}',reEsc('{'+n+'}'),'{'+n+'}'));
-  return F.filter(f=>f.n>0||f.label.startsWith('Номер'));
+  if(x.client)add('client',T('afClient'),reEsc(x.client),x.client);
+  [...new Set(allMatches(x.text,PH))].forEach(n=>add('ph','{'+n+'}',reEsc('{'+n+'}'),'{'+n+'}'));
+  return F.filter(f=>f.n>0||f.key==='dt'||f.key==='contract');
 }
 function buildFields(){
   const x=items.find(i=>i.id===$('#t-base').value);
   tf=x?autoFields(x):[];tc=[];
-  $('#t-fields').innerHTML=tf.length?tf.map((f,i)=>'<label class="fl"><span>'+esc(f.label)+'</span><input data-i="'+i+'" id="tf'+i+'" placeholder="Новое значение"><small'+(f.n?'':' class="no"')+'>'+(f.n?'Сейчас: '+esc(f.orig)+' · в тексте '+f.n+' раз':'Не найдено в тексте')+'</small></label>').join(''):'<p class="note">Нечего подставить автоматически: добавьте свои замены ниже.</p>';
+  $('#t-fields').innerHTML=tf.length?tf.map((f,i)=>'<label class="fl"><span>'+esc(f.label)+'</span><input data-i="'+i+'" id="tf'+i+'" placeholder="'+esc(T('newValPh'))+'"><small'+(f.n?'':' class="no"')+'>'+(f.n?esc(T('nowInText')(f.orig,f.n)):esc(T('notFoundText')))+'</small></label>').join(''):'<p class="note">'+esc(T('noAutoFields'))+'</p>';
   renderCust();buildOut();
 }
 function renderCust(){
-  $('#t-cust').innerHTML=tc.length?tc.map((c,i)=>'<div class="cust"><input data-c="'+i+'" data-k="find" aria-label="Что заменить" placeholder="Что заменить" value="'+esc(c.find)+'"><input data-c="'+i+'" data-k="value" aria-label="На что" placeholder="На что" value="'+esc(c.value)+'"><button data-x="'+i+'" aria-label="Убрать замену">×</button></div>').join(''):'<p class="note" style="margin:0">Пока нет.</p>';
+  $('#t-cust').innerHTML=tc.length?tc.map((c,i)=>'<div class="cust"><input data-c="'+i+'" data-k="find" aria-label="'+esc(T('custFind'))+'" placeholder="'+esc(T('custFind'))+'" value="'+esc(c.find)+'"><input data-c="'+i+'" data-k="value" aria-label="'+esc(T('custVal'))+'" placeholder="'+esc(T('custVal'))+'" value="'+esc(c.value)+'"><button data-x="'+i+'" aria-label="'+esc(T('custRm'))+'">×</button></div>').join(''):'<p class="note" style="margin:0">'+esc(T('custNone'))+'</p>';
 }
-// Заменяет все найденные места на метки, чтобы замены не задевали друг друга
 function compose(){
   const x=items.find(i=>i.id===$('#t-base').value);if(!x)return null;
   const all=[...tf,...tc.filter(c=>c.find).map(c=>({re:new RegExp(reEsc(c.find),'g'),value:c.value}))];
-  const parts=[];let t=x.text.replace(/[-]/g,'');
+  const parts=[];let t=x.text.replace(/[\ue000-\uf8ff]/g,'');
   all.forEach((f,i)=>{t=t.replace(f.re,m=>{parts.push({i,orig:m});return String.fromCharCode(0xe000+parts.length-1)})});
   return {t,parts,all};
 }
 function buildText(html){
   const c=compose();if(!c)return '';
   const body=html?esc(c.t):c.t;
-  return body.replace(/[-]/g,ch=>{const p=c.parts[ch.charCodeAt(0)-0xe000];const v=c.all[p.i].value;
+  return body.replace(/[\ue000-\uf8ff]/g,ch=>{const p=c.parts[ch.charCodeAt(0)-0xe000];const v=c.all[p.i].value;
     if(!html)return v||p.orig;
     return v?'<mark>'+esc(v)+'</mark>':'<mark class="old">'+esc(p.orig)+'</mark>'});
 }
-function buildOut(){$('#t-out').innerHTML=items.length?buildText(true):'<span class="note">Пока нет жалоб для основы.</span>'}
+function buildOut(){$('#t-out').innerHTML=items.length?buildText(true):'<span class="note">'+esc(T('emptyBuild'))+'</span>'}
 function renderStats(){
   const w=items.filter(x=>x.res==='win').length,l=items.filter(x=>x.res==='lose').length,p=items.length-w-l;
   const pct=w+l?Math.round(w*100/(w+l)):0;
-  $('#s-title').textContent=w+l?'Выиграно '+pct+'% закрытых жалоб':'Статистика';
-  $('#kpi').innerHTML=[['Всего',items.length],['Успех',w],['Неудача',l],['В работе',p]].map(([k,v],i)=>'<div'+(i===1?' class="hi"':'')+'><b>'+v+'</b>'+k+'</div>').join('');
+  $('#s-title').textContent=w+l?T('statsWinPct')(pct):T('statsH2');
+  $('#kpi').innerHTML=[[T('kpiTotal'),items.length],[T('kpiWin'),w],[T('kpiLose'),l],[T('kpiWait'),p]].map(([k,v],i)=>'<div'+(i===1?' class="hi"':'')+'><b>'+v+'</b>'+esc(k)+'</div>').join('');
   const grp=k=>{const m={};items.forEach(x=>{const g=x[k]||'—';(m[g]=m[g]||{n:0,w:0,l:0}).n++;if(x.res==='win')m[g].w++;if(x.res==='lose')m[g].l++});return Object.entries(m).sort((a,b)=>b[1].n-a[1].n).slice(0,10)};
-  const bars=k=>grp(k).map(([g,s])=>{const r=s.w+s.l?Math.round(s.w*100/(s.w+s.l)):0;return '<div class="br"><span>'+esc(g)+' <small style="color:var(--mute)">('+s.n+')</small></span><i><s style="width:'+r+'%"></s></i><em>'+(s.w+s.l?r+'%':'—')+'</em></div>'}).join('')||'<p class="note">Нет данных</p>';
+  const bars=k=>grp(k).map(([g,s])=>{const r=s.w+s.l?Math.round(s.w*100/(s.w+s.l)):0;return '<div class="br"><span>'+esc(g)+' <small style="color:var(--mute)">('+s.n+')</small></span><i><s style="width:'+r+'%"></s></i><em>'+(s.w+s.l?r+'%':'—')+'</em></div>'}).join('')||'<p class="note">'+esc(T('noData'))+'</p>';
   $('#s-topic').innerHTML=bars('topic');$('#s-opp').innerHTML=bars('opp');
 }
 function render(){renderFilters();renderList();renderDet();renderBase();renderStats()}
 
 // ---------- история версий и корзина ----------
-const ACT={edit:'до изменения',delete:'перед удалением',restore:'перед восстановлением'};
-const LBL={title:'название',topic:'тема',date:'дата',client:'за кого',opp:'против кого',contract:'контракт',dt:'номер ДТ',docs:'документы',res:'результат',notes:'заметки',text:'текст'};
 const fmtTime=s=>{const p=String(s).split('T');return fmtD(p[0])+(p[1]?' '+p[1].slice(0,5):'')};
 function diffWith(v,cur){
   if(!cur)return '';
+  const LBL=T('lbl');
   const ch=Object.keys(LBL).filter(k=>JSON.stringify(v[k]||'')!==JSON.stringify(cur[k]||''));
-  return ch.length?'Отличается от текущей: '+ch.map(k=>LBL[k]).join(', '):'Совпадает с текущей версией';
+  return ch.length?T('diffPrefix')+ch.map(k=>LBL[k]).join(', '):T('diffSame');
 }
 function versionHtml(h,cur){
-  const v=h.version;
+  const v=h.version;const ACT=T('act');const RES=getRes();
   return '<div class="hv"><b>'+esc(fmtTime(h.saved_at))+' · '+esc(ACT[h.action]||h.action)+'</b><small>'+esc(v.title)+' · '+(RES[v.res]||'')+'</small>'
    +(cur!==undefined?'<br><small>'+esc(diffWith(v,cur))+'</small>':'')
-   +'<div class="acts"><button data-show="'+h.hid+'">Показать текст</button><button class="pri" data-restore="'+h.hid+'">Восстановить</button></div><pre hidden data-pre="'+h.hid+'">'+esc(v.text)+'</pre></div>';
+   +'<div class="acts"><button data-show="'+h.hid+'">'+esc(T('showText'))+'</button><button class="pri" data-restore="'+h.hid+'">'+esc(T('restore'))+'</button></div><pre hidden data-pre="'+h.hid+'">'+esc(v.text)+'</pre></div>';
 }
 async function apiGet(path){const r=await fetch(path);if(!r.ok)throw new Error(r.status);return r.json()}
 async function openHistory(x){
-  if(mode!=='server'){toast('История есть только в приложении');return}
-  $('#hist-n').textContent='«'+x.title+'». Версии хранятся 30 дней.';
-  $('#hist-l').innerHTML='<p class="note">Загружаю…</p>';openD($('#hist'));
+  if(mode!=='server'){toast(T('histOnlyApp'));return}
+  $('#hist-n').textContent=T('histNote')(x.title);
+  $('#hist-l').innerHTML='<p class="note">'+esc(T('histLoading'))+'</p>';openD($('#hist'));
   try{const L=await apiGet('/api/complaints/'+encodeURIComponent(x.id)+'/history');
-    $('#hist-l').innerHTML=L.length?L.map(h=>versionHtml(h,x)).join(''):'<p class="note">Эту жалобу ещё не меняли — прежних версий нет.</p>'}
-  catch(e){$('#hist-l').innerHTML='<p class="note">Не удалось загрузить историю ('+esc(e.message)+')</p>'}
+    $('#hist-l').innerHTML=L.length?L.map(h=>versionHtml(h,x)).join(''):'<p class="note">'+esc(T('histEmpty'))+'</p>'}
+  catch(e){$('#hist-l').innerHTML='<p class="note">'+esc(T('loadFail'))+' ('+esc(e.message)+')</p>'}
 }
 async function loadTrash(){
-  if(mode!=='server'){$('#trash').innerHTML='<p class="note">Доступно только в приложении.</p>';return}
-  try{const L=await apiGet('/api/trash');$('#trash').innerHTML=L.length?L.map(h=>versionHtml(h)).join(''):'<p class="note">Удалённых жалоб нет.</p>'}
-  catch(e){$('#trash').innerHTML='<p class="note">Не удалось загрузить ('+esc(e.message)+')</p>'}
+  if(mode!=='server'){$('#trash').innerHTML='<p class="note">'+esc(T('trashOnlyApp'))+'</p>';return}
+  try{const L=await apiGet('/api/trash');$('#trash').innerHTML=L.length?L.map(h=>versionHtml(h)).join(''):'<p class="note">'+esc(T('trashEmpty'))+'</p>'}
+  catch(e){$('#trash').innerHTML='<p class="note">'+esc(T('loadFail'))+' ('+esc(e.message)+')</p>'}
 }
 async function restoreVersion(hid){
   try{const r=await fetch('/api/history/'+hid+'/restore',{method:'POST'});if(!r.ok)throw new Error(r.status);
-    const c=await r.json();await reloadServer();sel=c.id;closeD($('#hist'));location.hash='#bank';render();toast('Восстановлено: '+c.title)}
-  catch(e){toast('Не удалось восстановить ('+e.message+')')}
+    const c=await r.json();await reloadServer();sel=c.id;closeD($('#hist'));location.hash='#bank';render();toast(T('restored')+c.title)}
+  catch(e){toast(T('restoreFail')+' ('+e.message+')')}
 }
 function onVersionClick(e){
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.show){const pre=document.querySelector('[data-pre="'+b.dataset.show+'"]');pre.hidden=!pre.hidden;b.textContent=pre.hidden?'Показать текст':'Скрыть текст'}
+  if(b.dataset.show){const pre=document.querySelector('[data-pre="'+b.dataset.show+'"]');pre.hidden=!pre.hidden;b.textContent=pre.hidden?T('showText'):T('hideText')}
   if(b.dataset.restore)restoreVersion(b.dataset.restore);
 }
 $('#hist-l').addEventListener('click',onVersionClick);
@@ -497,28 +754,32 @@ function route(){
   const v=['bank','build','stats'].includes(location.hash.slice(1))?location.hash.slice(1):'bank';
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
   document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(v==='stats'&&mode==='server'){loadTrash();$('#bk-note').textContent='Каждый день программа сама сохраняет копию всей базы в «Документы/Банк жалоб/Резервные копии» (последние 14 дней).'}
+  hideSelCopy();
+  if(v==='stats'&&mode==='server'){loadTrash();$('#bk-note').textContent=T('bkServerNote')}
+  else if(v==='stats'){loadTrash();$('#bk-note').textContent=''}
 }
 addEventListener('hashchange',route);
 
 function openEd(x){
   editId=x&&x.id?x.id:null;
-  $('#ed-h').textContent=editId?'Редактировать жалобу':'Новая жалоба';
+  $('#ed-h').textContent=editId?T('edEdit'):T('edNew');
   const d=x||{date:today(),res:'wait',docs:[]};
   ['title','topic','date','client','opp','contract','dt','res','notes','text'].forEach(k=>$('#e-'+k).value=d[k]||(k==='res'?'wait':''));
-  const docs=d.docs||[];
-  $('#e-docs').innerHTML=DOCS.map((n,i)=>'<label><input type="checkbox" value="'+esc(n)+'" id="ed'+i+'"'+(docs.includes(n)?' checked':'')+'>'+esc(n)+'</label>').join('');
-  $('#e-docx').value=docs.filter(n=>!DOCS.includes(n)).join(', ');
+  const docs=d.docs||[];const baseDocs=getDocs();
+  $('#e-docs').innerHTML=baseDocs.map((n,i)=>'<label><input type="checkbox" value="'+esc(n)+'" id="ed'+i+'"'+(docs.includes(n)?' checked':'')+'>'+esc(n)+'</label>').join('');
+  $('#e-docx').value=docs.filter(n=>!baseDocs.includes(n)).join(', ');
   openD($('#ed'))
 }
 $('#ed-f').addEventListener('submit',async e=>{
   e.preventDefault();
   const docs=[...document.querySelectorAll('#e-docs input:checked')].map(i=>i.value).concat($('#e-docx').value.split(',').map(s=>s.trim()).filter(Boolean));
   const it=norm({id:editId||uid(),title:$('#e-title').value.trim(),topic:$('#e-topic').value.trim(),date:$('#e-date').value,client:$('#e-client').value.trim(),opp:$('#e-opp').value.trim(),contract:$('#e-contract').value.trim(),dt:$('#e-dt').value.trim(),docs,res:$('#e-res').value,notes:$('#e-notes').value.trim(),text:$('#e-text').value});
-  try{await put(it);sel=it.id;closeD($('#ed'));toast('Сохранено');if(mode==='cloud')render();location.hash='#bank'}catch(err){toast('Не удалось сохранить, попробуйте ещё раз')}
+  try{await put(it);sel=it.id;closeD($('#ed'));toast(T('saved'));if(mode==='cloud')render();location.hash='#bank'}catch(err){toast(T('saveFail'))}
 });
 $('#ed-x').onclick=()=>closeD($('#ed'));
 $('#add').onclick=()=>openEd(null);
+
+// ---------- тема, палитра и язык ----------
 function isDark(){
   const a=document.documentElement.getAttribute('data-theme');
   if(a==='dark')return true;
@@ -528,14 +789,15 @@ function isDark(){
 function syncThemeBtn(){
   const b=$('#theme-btn');if(!b)return;
   const dark=isDark();
-  b.textContent=dark?'☀ Светлая':'☾ Тёмная';
-  b.title=dark?'Включить светлую тему':'Включить тёмную тему';
+  b.textContent=dark?T('themeLight'):T('themeDark');
+  b.title=dark?T('themeLightTitle'):T('themeDarkTitle');
 }
 $('#theme-btn').onclick=()=>{
   const next=isDark()?'light':'dark';
   document.documentElement.setAttribute('data-theme',next);
   try{localStorage.setItem('zhb-theme',next)}catch(e){}
   syncThemeBtn();
+};
 function getPal(){
   return document.documentElement.getAttribute('data-palette')||'yellow';
 }
@@ -552,26 +814,58 @@ $('#pal').addEventListener('click',e=>{
   syncPal();
 });
 syncPal();
+
+$('#lang-btn').onclick=()=>{
+  const prevSample=mode==='local'&&isUntouchedSample(items);
+  lang=lang==='ru'?'en':'ru';
+  try{localStorage.setItem('zhb-lang',lang)}catch(e){}
+  if(prevSample){items=getSample().map(norm)}
+  applyLang();render();route();
 };
-syncThemeBtn();
+
+// ---------- копирование выделенного фрагмента из просмотра жалобы ----------
+const selBtn=$('#sel-copy');
+let lastSel='';
+function hideSelCopy(){selBtn.classList.remove('on');lastSel=''}
+function checkSelCopy(){
+  const s=window.getSelection();
+  if(!s||s.isCollapsed||!s.rangeCount){hideSelCopy();return}
+  const text=String(s).trim();
+  const det=$('#det');
+  if(!text||!det||!det.contains(s.anchorNode)||!det.contains(s.focusNode)){hideSelCopy();return}
+  if(s.anchorNode.parentElement&&s.anchorNode.parentElement.closest('button')){hideSelCopy();return}
+  const rect=s.getRangeAt(0).getBoundingClientRect();
+  if(!rect.width&&!rect.height){hideSelCopy();return}
+  lastSel=text;
+  selBtn.classList.add('on');
+  const bw=selBtn.offsetWidth||160,bh=selBtn.offsetHeight||36;
+  const left=Math.max(10,Math.min(window.innerWidth-bw-10,rect.left+rect.width/2-bw/2));
+  const top=rect.top>bh+14?rect.top-bh-8:Math.min(window.innerHeight-bh-10,rect.bottom+8);
+  selBtn.style.left=left+'px';selBtn.style.top=top+'px';
+}
+selBtn.addEventListener('mousedown',e=>e.preventDefault());
+selBtn.onclick=()=>{if(lastSel)copy(lastSel,T('copiedSel'));hideSelCopy()};
+document.addEventListener('mouseup',()=>setTimeout(checkSelCopy,10));
+document.addEventListener('keyup',()=>setTimeout(checkSelCopy,10));
+document.addEventListener('scroll',hideSelCopy,true);
 
 $('#pager').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(!b||b.disabled)return;
   page=+b.dataset.pg;sel=null;renderList.paging=true;renderList();renderList.paging=false;renderDet();$('#list').scrollIntoView({block:'nearest'})});
 $('#pg-size').value=String(per);
 $('#pg-size').addEventListener('change',e=>{per=+e.target.value;try{localStorage.setItem('zhb-per',String(per))}catch(x){}page=0;sel=null;renderList.paging=true;renderList();renderList.paging=false;renderDet()});
-$('#list').addEventListener('click',e=>{const b=e.target.closest('.card');if(b){sel=b.dataset.id;renderList();renderDet()}});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.card');if(b){sel=b.dataset.id;hideSelCopy();renderList();renderDet()}});
 $('#det').addEventListener('click',e=>{
   const b=e.target.closest('button');const x=items.find(i=>i.id===sel);if(!b||!x)return;
-  if(b.dataset.res&&b.dataset.res!==x.res){put({...x,res:b.dataset.res}).then(()=>{toast('Результат: '+RES[b.dataset.res]);if(mode==='cloud')render()}).catch(()=>toast('Не удалось сохранить'));return}
+  if(b.dataset.res&&b.dataset.res!==x.res){put({...x,res:b.dataset.res}).then(()=>{toast(T('resSet')+getRes()[b.dataset.res]);if(mode==='cloud')render()}).catch(()=>toast(T('saveFail')));return}
   const a=b.dataset.a;if(!a)return;
   if(a==='copy')copy(x.text);
   if(a==='word')toWord(x.text,x.dt,x.title);
   if(a==='edit')openEd(x);
   if(a==='use'){$('#t-base').value=x.id;buildFields();location.hash='#build';scrollTo(0,0)}
   if(a==='hist')openHistory(x);
-  if(a==='del'){delId=x.id;$('#cf-t').textContent='«'+x.title+'» будет удалена. Вернуть её можно в течение 30 дней: «Статистика» → «Удалённые жалобы».';openD($('#cf'))}
+  if(a==='del'){delId=x.id;$('#cf-t').textContent=T('delConfirm')(x.title);openD($('#cf'))}
 });
-$('#cf-ok').onclick=async()=>{try{await remove(delId);toast('Удалено')}catch(e){toast('Не удалось удалить')}closeD($('#cf'))};
+$('#cf-ok').onclick=async()=>{try{await remove(delId);toast(T('deleted'))}catch(e){toast(T('delFail'))}closeD($('#cf'))};
 $('#cf-x').onclick=()=>closeD($('#cf'));
 
 $('#f-q').addEventListener('input',e=>{f.q=e.target.value;renderList();renderDet()});
@@ -589,27 +883,27 @@ let selText='';
 $('#t-add').addEventListener('mousedown',()=>{const s=getSelection();selText=s&&$('#t-out').contains(s.anchorNode)?String(s).trim().slice(0,300):''});
 $('#t-add').onclick=()=>{tc.push({find:selText,value:''});selText='';renderCust();buildOut();const inp=document.querySelector('#t-cust .cust:last-child input[data-k='+(tc[tc.length-1].find?'value':'find')+']');if(inp)inp.focus()};
 $('#t-copy').onclick=()=>copy(buildText(false));
-$('#t-word').onclick=()=>{const v=(tf.filter(f=>f.label==='Номер ДТ')[0]||{}).value;const x=items.filter(i=>i.id===$('#t-base').value)[0];toWord(buildText(false),v||(x?x.dt:''),x?x.title:'')};
+$('#t-word').onclick=()=>{const v=(tf.filter(f=>f.key==='dt')[0]||{}).value;const x=items.filter(i=>i.id===$('#t-base').value)[0];toWord(buildText(false),v||(x?x.dt:''),x?x.title:'')};
 $('#t-save').onclick=()=>{const x=items.find(i=>i.id===$('#t-base').value);if(!x)return;
-  const val=l=>(tf.find(f=>f.label===l)||{}).value||'';
-  const dt=val('Номер ДТ'),cn=val('Номер контракта'),cd=val('Дата контракта');
-  let contract=x.contract;if(cn||cd){const [n,d]=x.contract.split(/\s+от\s+/);contract=(cn||n)+((cd||d)?' от '+(cd||d):'')}
-  const title=dt&&x.dt?x.title.replace(x.dt,dt):x.title+' (новая)';
+  const val=k=>(tf.find(f=>f.key===k)||{}).value||'';
+  const dt=val('dt'),cn=val('contract'),cd=val('contractDate');
+  let contract=x.contract;if(cn||cd){const [n,d]=x.contract.split(/\s+(?:от|dated)\s+/i);const sep=lang==='en'?' dated ':' от ';contract=(cn||n)+((cd||d)?sep+(cd||d):'')}
+  const title=dt&&x.dt?x.title.replace(x.dt,dt):x.title+T('copySuffix');
   openEd({...x,id:null,title,dt:dt||'',contract,date:today(),res:'wait',notes:'',text:buildText(false)})};
 
-$('#exp').onclick=()=>{ioMode='exp';$('#io-h').textContent='Экспорт';$('#io-n').textContent='Все жалобы одним блоком. Скопируйте и сохраните, например, в заметки или файл .json.';$('#io-t').value=JSON.stringify(items,null,1);$('#io-fl').hidden=true;$('#io-ok').textContent='Копировать';openD($('#io'))};
-$('#imp').onclick=()=>{ioMode='imp';$('#io-h').textContent='Импорт';$('#io-n').textContent='Вставьте блок, полученный через «Экспорт». Жалобы с теми же номерами обновятся, новые добавятся.';$('#io-t').value='';$('#io-fl').hidden=false;$('#io-ok').textContent='Добавить';openD($('#io'))};
+$('#exp').onclick=()=>{ioMode='exp';$('#io-h').textContent=T('expH2');$('#io-n').textContent=T('expNote');$('#io-t').value=JSON.stringify(items,null,1);$('#io-fl').hidden=true;$('#io-ok').textContent=T('expOk');openD($('#io'))};
+$('#imp').onclick=()=>{ioMode='imp';$('#io-h').textContent=T('impH2');$('#io-n').textContent=T('impNote');$('#io-t').value='';$('#io-fl').hidden=false;$('#io-ok').textContent=T('impOk');openD($('#io'))};
 $('#io-file').addEventListener('change',async e=>{const fl=e.target.files[0];if(fl)$('#io-t').value=await fl.text()});
 $('#io-ok').onclick=async()=>{
   if(ioMode==='exp'){copy($('#io-t').value);return}
-  let arr;try{arr=JSON.parse($('#io-t').value);if(!Array.isArray(arr))throw 0}catch(e){toast('Не получилось прочитать блок');return}
+  let arr;try{arr=JSON.parse($('#io-t').value);if(!Array.isArray(arr))throw 0}catch(e){toast(T('impBad'));return}
   let n=0;for(const r of arr){try{await put(norm(r));n++}catch(e){}}
-  toast('Добавлено: '+n);closeD($('#io'));
+  toast(T('impAdded')+n);closeD($('#io'));
 };
 $('#io-x').onclick=()=>closeD($('#io'));
 
-loadLocal();route();render();
-$('#st').textContent='Демо-режим: данные сохраняются только в вашем браузере. Пять жалоб — примеры для демонстрации (экспорт в Word, история версий и корзина работают в локальном приложении).';
+loadLocal();applyLang();route();render();
+updateStatus();
 })();
 </script>
 </body>
