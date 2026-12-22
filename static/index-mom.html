@@ -8,26 +8,31 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#fff;--ink:#111;--mute:#5f5f5b;--pan:#ececea;--line:#d8d8d4;--acc:#ffe600;--bar:#111;--win:#1d6b3a;--lose:#b3261e}
+:root{color-scheme:light dark;--bg:#fff;--ink:#111;--mute:#5f5f5b;--pan:#ececea;--line:#d8d8d4;--acc:#ffe600;--acc-ink:#111;--bar:#111;--win:#1d6b3a;--lose:#b3261e}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a19;--ink:#ececea;--mute:#a3a39e;--pan:#252524;--line:#3a3a38;--bar:#0d0d0c;--win:#6fcf8f;--lose:#ff8a80}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#1a1a19;--ink:#ececea;--mute:#a3a39e;--pan:#252524;--line:#3a3a38;--bar:#0d0d0c;--win:#6fcf8f;--lose:#ff8a80}
 :root[data-theme=light]{color-scheme:light}
+:root[data-palette=blue]{--acc:#3b82f6;--acc-ink:#fff;--bar:#102342}
+:root[data-palette=green]{--acc:#10b981;--acc-ink:#052e1e;--bar:#102a22}
+:root[data-palette=orange]{--acc:#f97316;--acc-ink:#111;--bar:#2c1810}
+:root[data-palette=purple]{--acc:#8b5cf6;--acc-ink:#fff;--bar:#1f1638}
+:root[data-palette=rose]{--acc:#f43f5e;--acc-ink:#fff;--bar:#2d121d}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
 h1,h2,h3{line-height:1.1;margin:0;font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 11px;width:100%}
 button{cursor:pointer;border:1px solid var(--ink);background:var(--bg);border-radius:6px;padding:9px 14px;min-height:44px;font-weight:500}
-button.pri{background:var(--acc);border-color:var(--acc);color:#111}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-mark{background:var(--acc);color:#111;border-radius:3px;padding:0 2px}
+mark{background:var(--acc);color:var(--acc-ink);border-radius:3px;padding:0 2px}
 .nogap header .in>*,.nogap nav>*,.nogap .chips>*,.nogap .lhead>*,.nogap .lhead label>*,.nogap .pager>*,.nogap .acts>*,.nogap .cb>*,.nogap .cb label>*{margin:0 8px 8px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <script>
-(function(){try{var t=localStorage.getItem('zhb-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+(function(){try{var t=localStorage.getItem('zhb-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);var p=localStorage.getItem('zhb-palette');if(p&&p!=='yellow')document.documentElement.setAttribute('data-palette',p);}catch(e){}})();
 // Если что-то сломается, причина появится в строке под заголовком, а не будет тихо
 (function(){var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;gap:1px;position:absolute';d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));document.documentElement.appendChild(d);if(d.scrollHeight!==1)document.documentElement.className+=' nogap';d.parentNode.removeChild(d)})();
 window.addEventListener('error',function(e){var s=document.getElementById('st');if(s)s.textContent='Ошибка на странице: '+(e.message||e)+' (строка '+(e.lineno||'?')+')';});
@@ -41,7 +46,12 @@ header h1{font-size:28px;margin-right:auto}
 header h1 span{color:var(--acc)}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:#f4f4f2;text-decoration:none;padding:10px 14px;border-radius:6px;min-height:44px;display:flex;align-items:center}
-nav a[aria-current]{background:var(--acc);color:#111;font-weight:600}
+nav a[aria-current]{background:var(--acc);color:var(--acc-ink);font-weight:600}
+header .pal{display:flex;align-items:center;gap:6px}
+header .pal button{width:24px;height:24px;min-height:24px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.35);transition:transform .15s,border-color .15s}
+header .pal button:hover{border-color:#fff;transform:scale(1.1)}
+header .pal button[aria-pressed=true]{border-color:#fff;transform:scale(1.15);box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.nogap .pal>*{margin:0 6px 0 0}
 header .thbtn{background:transparent;color:#f4f4f2;border-color:rgba(255,255,255,.32);padding:9px 12px}
 header .thbtn:hover{border-color:#f4f4f2}
 header .st{font-size:13px;color:#b9b9b4;width:100%}
@@ -53,6 +63,14 @@ header .st{font-size:13px;color:#b9b9b4;width:100%}
     <a href="#build" data-v="build">Собрать по шаблону</a>
     <a href="#stats" data-v="stats">Статистика</a>
   </nav>
+  <div class="pal" id="pal" role="group" aria-label="Цветовая схема">
+    <button type="button" data-p="yellow" title="Жёлтый и чёрный" aria-label="Жёлтый и чёрный" style="background:linear-gradient(135deg,#111 50%,#ffe600 50%)"></button>
+    <button type="button" data-p="blue" title="Синий" aria-label="Синий" style="background:linear-gradient(135deg,#102342 50%,#3b82f6 50%)"></button>
+    <button type="button" data-p="green" title="Зелёный" aria-label="Зелёный" style="background:linear-gradient(135deg,#102a22 50%,#10b981 50%)"></button>
+    <button type="button" data-p="orange" title="Оранжевый" aria-label="Оранжевый" style="background:linear-gradient(135deg,#2c1810 50%,#f97316 50%)"></button>
+    <button type="button" data-p="purple" title="Фиолетовый" aria-label="Фиолетовый" style="background:linear-gradient(135deg,#1f1638 50%,#8b5cf6 50%)"></button>
+    <button type="button" data-p="rose" title="Розовый" aria-label="Розовый" style="background:linear-gradient(135deg,#2d121d 50%,#f43f5e 50%)"></button>
+  </div>
   <button type="button" class="thbtn" id="theme-btn" aria-label="Переключить тему"></button>
   <button class="pri" id="add">+ Новая жалоба</button>
   <div class="st" id="st">Загрузка…</div>
@@ -162,7 +180,7 @@ main{max-width:1400px;margin:auto;padding:20px}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:28px}
 .kpi div{background:var(--pan);border-radius:10px;padding:16px}
 .kpi b{display:block;font-size:40px;line-height:1;font-weight:600}
-.kpi div.hi{background:var(--acc);color:#111}
+.kpi div.hi{background:var(--acc);color:var(--acc-ink)}
 .bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px}
 .bars h3{font-size:20px;margin-bottom:10px}
 .br{display:grid;grid-template-columns:minmax(0,1fr) 140px 64px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
@@ -517,6 +535,22 @@ $('#theme-btn').onclick=()=>{
   document.documentElement.setAttribute('data-theme',next);
   try{localStorage.setItem('zhb-theme',next)}catch(e){}
   syncThemeBtn();
+function getPal(){
+  return document.documentElement.getAttribute('data-palette')||'yellow';
+}
+function syncPal(){
+  const cur=getPal();
+  document.querySelectorAll('#pal button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===cur)));
+}
+$('#pal').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-p]');if(!b)return;
+  const p=b.dataset.p;
+  if(p==='yellow')document.documentElement.removeAttribute('data-palette');
+  else document.documentElement.setAttribute('data-palette',p);
+  try{localStorage.setItem('zhb-palette',p)}catch(err){}
+  syncPal();
+});
+syncPal();
 };
 syncThemeBtn();
 
