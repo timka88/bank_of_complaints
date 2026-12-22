@@ -4,6 +4,12 @@ A small offline desktop app for storing, searching and reusing customs complaint
 
 The interface is in Russian. Everything runs locally: there is no cloud, no account and no internet connection required.
 
+## Live demo
+
+Try the browser demo on GitHub Pages: **[timka88.github.io/bank_of_complaints](https://timka88.github.io/bank_of_complaints/)**
+
+It opens with 5 fictional sample complaints and saves changes in your browser's `localStorage`. Search, filters, the template builder and statistics all work; Word export, version history and trash require the local desktop app.
+
 ## Features
 
 - **Searchable archive.** Filter by declaration (ДТ) number or contract (spaces, slashes and dashes are ignored), free text, topic, client, customs post, documents analysed, result and date range. Results are paginated (5, 10, 15 or all per page).
@@ -30,6 +36,7 @@ The interface is in Russian. Everything runs locally: there is no cloud, no acco
 ```
 main-mom.py            FastAPI server, database, history, backups, Word export, window
 static/index-mom.html  The whole user interface
+docs/index.html        Browser-only demo (GitHub Pages)
 requirements.txt       Python dependencies
 icon.icns / icon.png   App icon
 Пересобрать.command    One-click build script for macOS
