@@ -27,6 +27,7 @@ mark{background:var(--acc);color:#111;border-radius:3px;padding:0 2px}
 </head>
 <body>
 <script>
+(function(){try{var t=localStorage.getItem('zhb-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 // Если что-то сломается, причина появится в строке под заголовком, а не будет тихо
 (function(){var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;gap:1px;position:absolute';d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));document.documentElement.appendChild(d);if(d.scrollHeight!==1)document.documentElement.className+=' nogap';d.parentNode.removeChild(d)})();
 window.addEventListener('error',function(e){var s=document.getElementById('st');if(s)s.textContent='Ошибка на странице: '+(e.message||e)+' (строка '+(e.lineno||'?')+')';});
@@ -41,6 +42,8 @@ header h1 span{color:var(--acc)}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:#f4f4f2;text-decoration:none;padding:10px 14px;border-radius:6px;min-height:44px;display:flex;align-items:center}
 nav a[aria-current]{background:var(--acc);color:#111;font-weight:600}
+header .thbtn{background:transparent;color:#f4f4f2;border-color:rgba(255,255,255,.32);padding:9px 12px}
+header .thbtn:hover{border-color:#f4f4f2}
 header .st{font-size:13px;color:#b9b9b4;width:100%}
 </style>
 <header><div class="in">
@@ -50,6 +53,7 @@ header .st{font-size:13px;color:#b9b9b4;width:100%}
     <a href="#build" data-v="build">Собрать по шаблону</a>
     <a href="#stats" data-v="stats">Статистика</a>
   </nav>
+  <button type="button" class="thbtn" id="theme-btn" aria-label="Переключить тему"></button>
   <button class="pri" id="add">+ Новая жалоба</button>
   <div class="st" id="st">Загрузка…</div>
 </div></header>
@@ -496,6 +500,25 @@ $('#ed-f').addEventListener('submit',async e=>{
 });
 $('#ed-x').onclick=()=>closeD($('#ed'));
 $('#add').onclick=()=>openEd(null);
+function isDark(){
+  const a=document.documentElement.getAttribute('data-theme');
+  if(a==='dark')return true;
+  if(a==='light')return false;
+  return !!(window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches);
+}
+function syncThemeBtn(){
+  const b=$('#theme-btn');if(!b)return;
+  const dark=isDark();
+  b.textContent=dark?'☀ Светлая':'☾ Тёмная';
+  b.title=dark?'Включить светлую тему':'Включить тёмную тему';
+}
+$('#theme-btn').onclick=()=>{
+  const next=isDark()?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem('zhb-theme',next)}catch(e){}
+  syncThemeBtn();
+};
+syncThemeBtn();
 
 $('#pager').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(!b||b.disabled)return;
   page=+b.dataset.pg;sel=null;renderList.paging=true;renderList();renderList.paging=false;renderDet();$('#list').scrollIntoView({block:'nearest'})});
