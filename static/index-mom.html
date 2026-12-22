@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Банк жалоб</title>
+<meta name="claude:search" content="Рабочий банк шаблонов жалоб и претензий для логистики. Можно искать и фильтровать жалобы по теме, дате, компаниям, номеру контракта, документам и результату, открыть полный текст, скопировать его и собрать новую жалобу, заполнив поля шаблона. Есть статистика успеха по темам и компаниям. Строгий светлый интерфейс с чёрной шапкой и жёлтым акцентом, похож на картотеку или CRM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#111;--mute:#5f5f5b;--pan:#ececea;--line:#d8d8d4;--acc:#ffe600;--bar:#111;--win:#1d6b3a;--lose:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a19;--ink:#ececea;--mute:#a3a39e;--pan:#252524;--line:#3a3a38;--bar:#0d0d0c;--win:#6fcf8f;--lose:#ff8a80}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a19;--ink:#ececea;--mute:#a3a39e;--pan:#252524;--line:#3a3a38;--bar:#0d0d0c;--win:#6fcf8f;--lose:#ff8a80}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 11px;width:100%}
+button{cursor:pointer;border:1px solid var(--ink);background:var(--bg);border-radius:6px;padding:9px 14px;min-height:44px;font-weight:500}
+button.pri{background:var(--acc);border-color:var(--acc);color:#111}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+mark{background:var(--acc);color:#111;border-radius:3px;padding:0 2px}
+.nogap header .in>*,.nogap nav>*,.nogap .chips>*,.nogap .lhead>*,.nogap .lhead label>*,.nogap .pager>*,.nogap .acts>*,.nogap .cb>*,.nogap .cb label>*{margin:0 8px 8px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>
+// Если что-то сломается, причина появится в строке под заголовком, а не будет тихо
+(function(){var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;gap:1px;position:absolute';d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));document.documentElement.appendChild(d);if(d.scrollHeight!==1)document.documentElement.className+=' nogap';d.parentNode.removeChild(d)})();
+window.addEventListener('error',function(e){var s=document.getElementById('st');if(s)s.textContent='Ошибка на странице: '+(e.message||e)+' (строка '+(e.lineno||'?')+')';});
+window.addEventListener('unhandledrejection',function(e){var s=document.getElementById('st');if(s)s.textContent='Ошибка: '+(e.reason&&e.reason.message||e.reason);});
+</script>
+
+<style>
+header{background:var(--bar);color:#f4f4f2}
+header .in{max-width:1400px;margin:auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+header h1{font-size:28px;margin-right:auto}
+header h1 span{color:var(--acc)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#f4f4f2;text-decoration:none;padding:10px 14px;border-radius:6px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current]{background:var(--acc);color:#111;font-weight:600}
+header .st{font-size:13px;color:#b9b9b4;width:100%}
+</style>
+<header><div class="in">
+  <h1>Банк <span>жалоб</span></h1>
+  <nav>
+    <a href="#bank" data-v="bank">Жалобы</a>
+    <a href="#build" data-v="build">Собрать по шаблону</a>
+    <a href="#stats" data-v="stats">Статистика</a>
+  </nav>
+  <button class="pri" id="add">+ Новая жалоба</button>
+  <div class="st" id="st">Загрузка…</div>
+</div></header>
+
+<style>
+main{max-width:1400px;margin:auto;padding:20px}
+.view[hidden]{display:none!important}
+#v-bank{display:grid;grid-template-columns:250px minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}
+@media(max-width:1100px){#v-bank{grid-template-columns:minmax(0,1fr)}}
+.flt{background:var(--pan);border-radius:10px;padding:16px;display:grid;gap:12px}
+.flt label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:5px 11px;font-size:14px;border-color:var(--line)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt{font-size:14px;color:var(--mute);margin:0}
+.lhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:0 0 10px}
+.lhead label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.lhead select{width:auto;padding:6px 10px}
+.pager{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:14px}
+.pager button{min-width:44px;padding:6px 10px;border-color:var(--line)}
+.pager button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager span{color:var(--mute);padding:0 4px}
+#list{display:grid;gap:8px}
+.card{text-align:left;width:100%;border:1px solid var(--line);border-radius:10px;padding:13px 15px;display:grid;gap:4px;font-weight:400;background:var(--bg)}
+.card[aria-current]{border:2px solid var(--ink);box-shadow:inset 6px 0 0 var(--acc)}
+.card b{font-weight:600;font-size:17px;line-height:1.25}
+.card small{color:var(--mute);font-size:13px}
+.badge{display:inline-block;font-size:13px;font-weight:600;border-radius:4px;padding:1px 8px;border:1px solid currentColor}
+.b-win{color:var(--win)}.b-lose{color:var(--lose)}.b-wait{color:var(--mute)}
+.det{border:1px solid var(--line);border-radius:10px;padding:20px;position:sticky;top:12px}
+@media(max-width:1100px){.det{position:static}}
+.det h2{font-size:30px;margin-bottom:12px}
+.meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 18px;margin:0 0 16px}
+.meta div{font-size:13px;color:var(--mute)}
+.meta div span{display:block;font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+.txt{white-space:pre-wrap;background:var(--pan);border-radius:8px;padding:16px;max-height:55vh;overflow:auto;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.empty{color:var(--mute);padding:30px 10px;text-align:center}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+</style>
+<main>
+<section class="view" id="v-bank">
+  <aside class="flt" aria-label="Фильтры">
+    <label>Номер ДТ или контракта<input id="f-num" type="search" inputmode="search" placeholder="например, 5123456"></label>
+    <label>Поиск по тексту<input id="f-q" type="search" placeholder="например, вычеты"></label>
+    <label>Тема<select id="f-topic"></select></label>
+    <label>За кого писали<select id="f-client"></select></label>
+    <label>Против кого<select id="f-opp"></select></label>
+    <div><div style="font-size:13px;color:var(--mute);margin-bottom:4px">Результат</div><div class="chips" id="f-res"></div></div>
+    <div><div style="font-size:13px;color:var(--mute);margin-bottom:4px">Документы в анализе</div><div class="chips" id="f-docs"></div></div>
+    <div class="row2"><label>С даты<input id="f-from" type="date"></label><label>По дату<input id="f-to" type="date"></label></div>
+    <button id="f-reset">Сбросить фильтры</button>
+  </aside>
+  <div>
+    <div class="lhead"><p class="cnt" id="cnt"></p>
+      <label>На странице<select id="pg-size"><option>5</option><option selected>10</option><option>15</option><option value="0">Все</option></select></label></div>
+    <div id="list"></div>
+    <nav class="pager" id="pager" aria-label="Страницы списка"></nav>
+  </div>
+  <article class="det" id="det"></article>
+</section>
+
+<style>
+#v-build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:start}
+@media(max-width:900px){#v-build{grid-template-columns:minmax(0,1fr)}}
+#v-build h2{font-size:32px;margin-bottom:8px}
+.fields{display:grid;gap:10px;margin-top:16px}
+.fields label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.hint{font-size:14px;color:var(--mute);background:var(--pan);border-radius:8px;padding:12px 14px;margin-top:16px}
+.fields .fl{display:grid;gap:4px}
+.fields .fl span{font-size:14px;color:var(--mute)}
+.fields .fl small{font-size:13px;color:var(--mute)}
+.fields .fl small.no{color:var(--lose)}
+.cust{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;align-items:center}
+.cust button{padding:0;min-height:44px}
+#t-out .old{background:none;outline:2px dashed var(--acc);outline-offset:1px;color:inherit}
+#t-out mark{font-weight:600}
+.sec{font-size:15px;font-weight:600;margin:18px 0 0}
+</style>
+<section class="view" id="v-build" hidden>
+  <div>
+    <h2>Собрать жалобу</h2>
+    <p style="margin:0;color:var(--mute)">Возьмите похожую старую жалобу и впишите новые данные: они заменятся во всём тексте сразу.</p>
+    <label style="display:grid;gap:4px;margin-top:16px;font-size:14px;color:var(--mute)">Основа<select id="t-base"></select></label>
+    <p class="sec">Что меняется</p>
+    <div class="fields" id="t-fields"></div>
+    <p class="sec">Свои замены</p>
+    <div class="fields" id="t-cust"></div>
+    <div class="acts" style="margin-top:10px"><button id="t-add">+ Добавить замену</button></div>
+    <div class="hint">Пунктиром в тексте отмечено то, что ещё осталось от старой жалобы, жёлтым — уже заменённое. Чтобы заменить другой фрагмент, выделите его в тексте справа и нажмите «+ Добавить замену».</div>
+  </div>
+  <div>
+    <div class="txt" id="t-out" style="max-height:none;min-height:300px"></div>
+    <div class="acts">
+      <button class="pri" id="t-copy">Копировать текст</button>
+      <button id="t-word">Открыть в Word</button>
+      <button id="t-save">Сохранить как новую жалобу</button>
+    </div>
+  </div>
+</section>
+
+<style>
+#v-stats h2{font-size:32px;margin-bottom:16px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:28px}
+.kpi div{background:var(--pan);border-radius:10px;padding:16px}
+.kpi b{display:block;font-size:40px;line-height:1;font-weight:600}
+.kpi div.hi{background:var(--acc);color:#111}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px}
+.bars h3{font-size:20px;margin-bottom:10px}
+.br{display:grid;grid-template-columns:minmax(0,1fr) 140px 64px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.br i{display:block;height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.br i s{display:block;height:100%;background:var(--win)}
+.br em{font-style:normal;text-align:right;font-weight:600}
+.data{margin-top:32px;border-top:1px solid var(--line);padding-top:20px}
+</style>
+<section class="view" id="v-stats" hidden>
+  <h2 id="s-title">Статистика</h2>
+  <div class="kpi" id="kpi"></div>
+  <div class="bars">
+    <div><h3>Успех по темам</h3><div id="s-topic"></div></div>
+    <div><h3>Успех против компаний</h3><div id="s-opp"></div></div>
+  </div>
+  <div class="data">
+    <h3 style="font-size:20px;margin-bottom:6px">Резервная копия и перенос</h3>
+    <p class="note" style="margin:0 0 12px">Скопируйте все жалобы одним блоком или вставьте блок, чтобы добавить жалобы.</p>
+    <div class="acts" style="margin:0"><button id="exp">Экспорт: скопировать все</button><button id="imp">Импорт</button></div>
+    <p class="note" id="bk-note" style="margin:14px 0 0"></p>
+  </div>
+  <div class="data">
+    <h3 style="font-size:20px;margin-bottom:6px">Удалённые жалобы</h3>
+    <p class="note" style="margin:0 0 12px">Удалённые жалобы хранятся 30 дней, их можно вернуть.</p>
+    <div id="trash" class="hl"></div>
+  </div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:12px;padding:0;width:min(760px,96vw);max-height:92vh;background:var(--bg);color:var(--ink)}
+dialog.fb{position:fixed;top:4vh;left:0;right:0;margin:auto;z-index:50;box-shadow:0 0 0 100vmax rgba(0,0,0,.55);overflow:auto}
+.hl{display:grid;gap:8px}
+.hv{border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.hv b{display:block;font-weight:600}
+.hv small{color:var(--mute);font-size:13px}
+.hv .acts{margin-top:8px}
+.hv pre{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--pan);border-radius:6px;padding:10px;max-height:40vh;overflow:auto;margin:8px 0 0}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+dialog form,.dlg{padding:22px;display:grid;gap:12px}
+dialog h2{font-size:26px}
+dialog label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cb{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--ink);font-size:15px}
+.cb label{display:flex;gap:6px;align-items:center;color:var(--ink);font-size:15px}
+.cb input{width:20px;height:20px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+</style>
+<dialog id="ed"><form id="ed-f" method="dialog">
+  <h2 id="ed-h">Новая жалоба</h2>
+  <label>Название<input id="e-title" required placeholder="Коротко: суть жалобы"></label>
+  <div class="g2">
+    <label>Тема<input id="e-topic" list="dl-topic" placeholder="например, Просрочка доставки"></label>
+    <label>Дата<input id="e-date" type="date"></label>
+    <label>За кого писали<input id="e-client" list="dl-client"></label>
+    <label>Против кого<input id="e-opp" list="dl-opp"></label>
+    <label>Номер ДТ<input id="e-dt" placeholder="10131010/010126/5123456"></label>
+    <label>Номер контракта<input id="e-contract"></label>
+    <label>Результат<select id="e-res"><option value="wait">В работе</option><option value="win">Успех</option><option value="lose">Неудача</option></select></label>
+  </div>
+  <div><div style="font-size:14px;color:var(--mute);margin-bottom:6px">Документы в анализе</div><div class="cb" id="e-docs"></div></div>
+  <label>Другие документы (через запятую)<input id="e-docx" placeholder="например, CMR, счёт-фактура"></label>
+  <label>Текст жалобы. Поля для замены пишите в фигурных скобках: {Компания-ответчик}<textarea id="e-text" rows="12"></textarea></label>
+  <label>Заметки (что сработало, на что обратить внимание)<textarea id="e-notes" rows="3"></textarea></label>
+  <div class="acts"><button class="pri" type="submit" value="ok">Сохранить</button><button type="button" id="ed-x">Отмена</button></div>
+</form></dialog>
+<datalist id="dl-topic"></datalist><datalist id="dl-client"></datalist><datalist id="dl-opp"></datalist>
+
+<dialog id="cf"><div class="dlg">
+  <h2>Удалить жалобу?</h2>
+  <p id="cf-t" style="margin:0"></p>
+  <div class="acts"><button class="pri" id="cf-ok" style="background:var(--lose);border-color:var(--lose);color:#fff">Удалить</button><button id="cf-x">Отмена</button></div>
+</div></dialog>
+
+<dialog id="hist"><div class="dlg">
+  <h2>История изменений</h2>
+  <p class="note" id="hist-n" style="margin:0"></p>
+  <div id="hist-l" class="hl"></div>
+  <div class="acts"><button id="hist-x">Закрыть</button></div>
+</div></dialog>
+<dialog id="io"><div class="dlg">
+  <h2 id="io-h">Импорт</h2>
+  <p class="note" id="io-n" style="margin:0"></p>
+  <textarea id="io-t" rows="12" spellcheck="false"></textarea>
+  <label id="io-fl">или выберите файл .json<input id="io-file" type="file" accept=".json,application/json"></label>
+  <div class="acts"><button class="pri" id="io-ok">Добавить</button><button id="io-x">Закрыть</button></div>
+</div></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+const DOCS=['Прайс-лист','Экспортная декларация','Ведомость'];
+const RES={win:'Успех',lose:'Неудача',wait:'В работе'};
+const SAMPLE=[
+{id:'s1',title:'Просрочка доставки контейнера в Новороссийск',topic:'Просрочка доставки',date:'2026-10-14',client:'ООО «Северный Транзит»',opp:'ООО «ГрузЛайн»',contract:'СТ-2026/118',docs:['Ведомость','Экспортная декларация'],res:'win',notes:'Сработала ссылка на пункт о штрафе за каждый день просрочки и сверка дат по ведомости.',text:'Генеральному директору {Компания-ответчик}\nот {Компания-заявитель}\n\nПРЕТЕНЗИЯ\nо нарушении сроков доставки груза\n\nМежду {Компания-заявитель} и {Компания-ответчик} заключён договор № {Номер контракта} от {Дата договора}. По условиям договора груз должен был быть доставлен не позднее {Срок доставки}.\n\nФактически груз доставлен {Фактическая дата}, что подтверждается ведомостью приёма-передачи. Просрочка составила {Дней просрочки} дн.\n\nНа основании пункта {Пункт договора} договора просим в течение 10 рабочих дней выплатить неустойку в размере {Сумма неустойки} руб.\n\nПриложения: копия договора, ведомость, экспортная декларация.\n\n{Должность, ФИО}\n{Дата}'},
+{id:'s2',title:'Расхождение цены с прайс-листом при перевозке',topic:'Завышение стоимости',date:'2026-09-02',client:'АО «БалтЭкспедиция»',opp:'ООО «ТрансМаршрут»',contract:'БЭ-077',docs:['Прайс-лист'],res:'win',notes:'Перевозчик вернул разницу после приложенного прайс-листа на дату заявки.',text:'В {Компания-ответчик}\n\nПРЕТЕНЗИЯ\nо завышении стоимости услуг\n\nПо договору № {Номер контракта} {Компания-ответчик} оказало услуги перевозки по заявке от {Дата заявки}. Согласно действующему на дату заявки прайс-листу, стоимость составляет {Цена по прайсу} руб., однако выставлен счёт на {Цена в счёте} руб.\n\nПросим пересчитать стоимость и вернуть разницу {Разница} руб. в течение 10 дней.\n\nПриложения: прайс-лист, счёт, заявка.\n\n{Должность, ФИО}'},
+{id:'s3',title:'Повреждение груза при перевалке',topic:'Повреждение груза',date:'2026-07-21',client:'ООО «Восток-Карго»',opp:'ООО «ПортСервис»',contract:'ВК-2026/31',docs:['Ведомость'],res:'lose',notes:'Не хватило акта осмотра при приёмке: в ведомости нет отметки о повреждениях.',text:'В {Компания-ответчик}\n\nПРЕТЕНЗИЯ\nо возмещении ущерба\n\nПри перевалке груза по договору № {Номер контракта} повреждено {Что повреждено}. Повреждения обнаружены {Дата обнаружения}.\n\nСтоимость ущерба составляет {Сумма ущерба} руб. Просим возместить ущерб в течение 30 дней.\n\nПриложения: ведомость, фотографии, расчёт ущерба.'},
+{id:'s4',title:'Ошибки в экспортной декларации по вине брокера',topic:'Таможенное оформление',date:'2026-11-05',client:'ООО «Северный Транзит»',opp:'ООО «БрокерПро»',contract:'СТ-БП/09',docs:['Экспортная декларация','Прайс-лист'],res:'wait',notes:'',text:'В {Компания-ответчик}\n\nПРЕТЕНЗИЯ\n\nПо договору № {Номер контракта} {Компания-ответчик} подготовило экспортную декларацию № {Номер декларации}. В декларации допущена ошибка: {Описание ошибки}. Из-за этого груз простоял на таможне {Дней простоя} дн.\n\nПросим возместить расходы на простой в размере {Сумма} руб.\n\nПриложения: декларация, акт о простое.'},
+{id:'s5',title:'Недостача мест по ведомости',topic:'Недостача',date:'2026-05-30',client:'АО «БалтЭкспедиция»',opp:'ООО «ГрузЛайн»',contract:'БЭ-ГЛ/12',docs:['Ведомость'],res:'win',notes:'Ключевое: подпись водителя в ведомости о количестве мест.',text:'В {Компания-ответчик}\n\nПРЕТЕНЗИЯ\nо недостаче груза\n\nПо договору № {Номер контракта} принято к перевозке {Мест принято} мест, что подтверждается ведомостью с подписью водителя. При выдаче получено {Мест выдано} мест.\n\nПросим возместить стоимость недостающего груза {Сумма} руб.'}
+];
+const $=s=>document.querySelector(s);
+// Старые версии Safari не знают <dialog>: тогда открываем и закрываем его вручную
+const openD=d=>{try{d.showModal()}catch(e){d.setAttribute('open','');d.classList.add('fb')}};
+const closeD=d=>{try{d.close()}catch(e){}d.removeAttribute('open');d.classList.remove('fb')};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD=d=>d?d.split('-').reverse().join('.'):'—';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())};
+const allMatches=(s,re)=>{const r=new RegExp(re.source,'g'),out=[];let m;while((m=r.exec(s)))out.push(m[1]);return out};
+const PH=/\{([^{}\n]{1,60})\}/g;
+const norm=it=>({id:String(it.id||uid()),title:String(it.title||'Без названия'),topic:String(it.topic||''),date:String(it.date||''),client:String(it.client||''),opp:String(it.opp||''),contract:String(it.contract||''),dt:String(it.dt||''),docs:Array.isArray(it.docs)?it.docs.map(String):[],res:RES[it.res]?it.res:'wait',notes:String(it.notes||''),text:String(it.text||'')});
+
+let items=[],db=null,mode='local',sel=null,editId=null,delId=null,ioMode='imp';
+const f={q:'',num:'',topic:'',client:'',opp:'',res:'',docs:[],from:'',to:''};
+const digits=s=>String(s).toLowerCase().replace(/[^0-9a-zа-яё]/g,'');
+
+function loadLocal(){try{const s=localStorage.getItem('zhb-items');items=s?JSON.parse(s).map(norm):SAMPLE.map(norm)}catch(e){items=SAMPLE.map(norm)}}
+function saveLocal(){try{localStorage.setItem('zhb-items',JSON.stringify(items))}catch(e){}}
+async function api(method,path,body){
+  const r=await fetch('/api/complaints'+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error(r.status);
+  return r.status===204?null:r.json();
+}
+async function reloadServer(){items=(await api('GET','')).map(norm);render()}
+async function put(it){
+  if(mode==='server'){
+    if(items.some(x=>x.id===it.id))await api('PUT','/'+encodeURIComponent(it.id),it);else await api('POST','',it);
+    await reloadServer();return}
+  if(mode==='cloud'){await db.doc('complaints/'+it.id).set(it);return}
+  const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=it;else items.push(it);saveLocal();render();
+}
+async function remove(id){
+  if(mode==='server'){await api('DELETE','/'+encodeURIComponent(id));await reloadServer();return}
+  if(mode==='cloud'){await db.doc('complaints/'+id).delete();return}
+  items=items.filter(x=>x.id!==id);saveLocal();render();
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+// Word собирает сервер: он сохраняет .docx в «Экспорт» и сам открывает его
+async function toWord(text,dt,title){
+  if(mode!=='server'){toast('Открыть в Word можно только в приложении');return}
+  toast('Готовлю документ…');
+  try{const r=await fetch('/api/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text,dt:dt||'',title:title||''})});
+    if(!r.ok)throw new Error(r.status);const d=await r.json();toast('Открываю в Word: '+d.name)}
+  catch(e){toast('Не удалось создать документ ('+e.message+')')}
+}
+async function copy(text){try{await navigator.clipboard.writeText(text);toast('Скопировано')}catch(e){toast('Не удалось скопировать: выделите текст вручную')}}
+const allDocs=()=>[...new Set([...DOCS,...[].concat(...items.map(x=>x.docs))])];
+const uniq=k=>[...new Set(items.map(x=>x[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
+
+function filtered(){
+  const q=f.q.trim().toLowerCase();
+  const n=digits(f.num);
+  return items.filter(x=>(!q||[x.title,x.text,x.client,x.opp,x.contract,x.dt,x.topic,x.notes].join(' ').toLowerCase().includes(q))
+    &&(!n||digits(x.dt).includes(n)||digits(x.contract).includes(n))
+    &&(!f.topic||x.topic===f.topic)&&(!f.client||x.client===f.client)&&(!f.opp||x.opp===f.opp)
+    &&(!f.res||x.res===f.res)&&f.docs.every(d=>x.docs.includes(d))
+    &&(!f.from||x.date>=f.from)&&(!f.to||x.date<=f.to)).sort((a,b)=>b.date.localeCompare(a.date));
+}
+function fillSel(el,vals,all){const v=el.value;el.innerHTML='<option value="">'+all+'</option>'+vals.map(x=>'<option>'+esc(x)+'</option>').join('');el.value=vals.includes(v)?v:''}
+function renderFilters(){
+  fillSel($('#f-topic'),uniq('topic'),'Все темы');fillSel($('#f-client'),uniq('client'),'Все');fillSel($('#f-opp'),uniq('opp'),'Все');
+  $('#f-res').innerHTML=[['','Все'],...Object.entries(RES)].map(([k,v])=>'<button data-r="'+k+'" aria-pressed="'+(f.res===k)+'">'+v+'</button>').join('');
+  $('#f-docs').innerHTML=allDocs().map(d=>'<button data-d="'+esc(d)+'" aria-pressed="'+f.docs.includes(d)+'">'+esc(d)+'</button>').join('');
+  ['topic','client','opp'].forEach(k=>{$('#dl-'+k).innerHTML=uniq(k).map(x=>'<option value="'+esc(x)+'">').join('')});
+}
+const badge=r=>'<span class="badge b-'+r+'">'+RES[r]+'</span>';
+let page=0,per=10,lastKey='';
+try{const s=localStorage.getItem('zhb-per');if(s!==null&&['0','5','10','15'].includes(s))per=+s}catch(e){}
+function renderList(){
+  const L=filtered();
+  const key=JSON.stringify(f);
+  if(key!==lastKey){lastKey=key;page=0}            // фильтр поменялся — с первой страницы
+  const size=per||L.length||1, pages=Math.max(1,Math.ceil(L.length/size));
+  const si=L.findIndex(x=>x.id===sel);
+  if(si<0){sel=null}
+  else if(Math.floor(si/size)!==page&&!renderList.paging){page=Math.floor(si/size)}  // открытую жалобу держим на экране
+  page=Math.min(page,pages-1);
+  const P=L.slice(page*size,page*size+size);
+  if(!sel||!P.some(x=>x.id===sel))sel=P.length?P[0].id:null;
+  const from=L.length?page*size+1:0,to=page*size+P.length;
+  $('#cnt').textContent=L.length?'Показаны '+from+'–'+to+' из '+L.length+(L.length<items.length?' (всего в базе '+items.length+')':''):'Найдено: 0 из '+items.length;
+  $('#list').innerHTML=P.length?P.map(x=>'<button class="card" data-id="'+esc(x.id)+'"'+(x.id===sel?' aria-current="true"':'')+'><b>'+esc(x.title)+'</b><small>'+esc(x.client||'—')+' → '+esc(x.opp||'—')+' · '+fmtD(x.date)+'</small><span>'+badge(x.res)+' <small>'+esc(x.topic)+(x.dt?' · ДТ '+esc(x.dt):(x.contract?' · № '+esc(x.contract):''))+'</small></span></button>').join(''):'<div class="empty">Ничего не найдено. Попробуйте сбросить фильтры.</div>';
+  // кнопки страниц: первая, последняя и соседние с текущей
+  if(pages<2){$('#pager').innerHTML='';return}
+  const nums=[...new Set([0,pages-1,page-1,page,page+1].filter(n=>n>=0&&n<pages))].sort((a,b)=>a-b);
+  let html='<button data-pg="'+(page-1)+'"'+(page?'':' disabled')+' aria-label="Предыдущая страница">‹</button>';
+  nums.forEach((n,i)=>{if(i&&n-nums[i-1]>1)html+='<span>…</span>';html+='<button data-pg="'+n+'"'+(n===page?' aria-current="page"':'')+'>'+(n+1)+'</button>'});
+  html+='<button data-pg="'+(page+1)+'"'+(page<pages-1?'':' disabled')+' aria-label="Следующая страница">›</button>';
+  $('#pager').innerHTML=html;
+}
+const hl=t=>esc(t).replace(/\{([^{}\n]{1,60})\}/g,'<mark>{$1}</mark>');
+function renderDet(){
+  const x=items.find(i=>i.id===sel);
+  if(!x){$('#det').innerHTML='<div class="empty">Выберите жалобу слева или добавьте новую.</div>';return}
+  const m=[['Тема',x.topic],['Дата',fmtD(x.date)],['За кого',x.client],['Против кого',x.opp],['№ ДТ',x.dt],['№ контракта',x.contract],['Документы',x.docs.join(', ')]];
+  $('#det').innerHTML='<h2>'+esc(x.title)+'</h2><div class="chips" style="margin-bottom:14px" aria-label="Результат">'+Object.entries(RES).map(([k,v])=>'<button data-res="'+k+'" aria-pressed="'+(x.res===k)+'">'+v+'</button>').join('')+'</div><div class="meta">'+m.map(([k,v])=>'<div>'+k+'<span>'+esc(v||'—')+'</span></div>').join('')+'</div>'
+   +(x.notes?'<p style="margin:0 0 14px"><b>Заметки:</b> '+esc(x.notes)+'</p>':'')
+   +'<div class="txt">'+hl(x.text)+'</div><div class="acts"><button class="pri" data-a="copy">Копировать текст</button><button data-a="word">Открыть в Word</button><button data-a="use">Использовать как шаблон</button><button data-a="edit">Редактировать</button><button data-a="hist">История</button><button data-a="del">Удалить</button></div>';
+}
+function renderBase(){
+  const s=$('#t-base'),v=s.value;
+  const L=[...items].sort((a,b)=>b.date.localeCompare(a.date));
+  s.innerHTML=L.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join('');
+  if(L.some(x=>x.id===v))s.value=v;
+  buildFields();
+}
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const flex=(s,keep)=>s.split('').filter(c=>keep.test(c)).map(reEsc).join('[\\s\\u00a0\\u00ad-]*');
+let tf=[],tc=[];
+// Ищет в старой жалобе то, что обычно меняется от жалобы к жалобе
+function autoFields(x){
+  const F=[];
+  const add=(label,re,orig)=>{try{const r=new RegExp(re,'gi');const n=(x.text.match(r)||[]).length;F.push({label,re:r,orig,n,value:''})}catch(e){}};
+  if(x.dt){
+    const core=x.dt.replace(/[\s ]/g,'');
+    add('Номер ДТ',flex(core,/[0-9a-zа-яё\/]/i),core);
+    const m=core.match(/\/(\d\d)(\d\d)(\d\d)\//);
+    if(m){const d=m[1]+'.'+m[2]+'.20'+m[3];add('Дата регистрации ДТ',reEsc(d),d)}
+  }
+  if(x.date){const d=fmtD(x.date);add('Дата решения таможни',reEsc(d),d)}
+  if(x.contract){
+    const [num,dt]=x.contract.split(/\s+от\s+/);
+    if(num&&num.replace(/[^0-9a-zа-яё]/gi,'').length>2)add('Номер контракта',flex(num,/[0-9a-zа-яё\/]/i),num);
+    if(dt&&/^\d\d\.\d\d\.\d{4}$/.test(dt))add('Дата контракта',reEsc(dt),dt);
+  }
+  if(x.client)add('Заявитель',reEsc(x.client),x.client);
+  [...new Set(allMatches(x.text,PH))].forEach(n=>add('{'+n+'}',reEsc('{'+n+'}'),'{'+n+'}'));
+  return F.filter(f=>f.n>0||f.label.startsWith('Номер'));
+}
+function buildFields(){
+  const x=items.find(i=>i.id===$('#t-base').value);
+  tf=x?autoFields(x):[];tc=[];
+  $('#t-fields').innerHTML=tf.length?tf.map((f,i)=>'<label class="fl"><span>'+esc(f.label)+'</span><input data-i="'+i+'" id="tf'+i+'" placeholder="Новое значение"><small'+(f.n?'':' class="no"')+'>'+(f.n?'Сейчас: '+esc(f.orig)+' · в тексте '+f.n+' раз':'Не найдено в тексте')+'</small></label>').join(''):'<p class="note">Нечего подставить автоматически: добавьте свои замены ниже.</p>';
+  renderCust();buildOut();
+}
+function renderCust(){
+  $('#t-cust').innerHTML=tc.length?tc.map((c,i)=>'<div class="cust"><input data-c="'+i+'" data-k="find" aria-label="Что заменить" placeholder="Что заменить" value="'+esc(c.find)+'"><input data-c="'+i+'" data-k="value" aria-label="На что" placeholder="На что" value="'+esc(c.value)+'"><button data-x="'+i+'" aria-label="Убрать замену">×</button></div>').join(''):'<p class="note" style="margin:0">Пока нет.</p>';
+}
+// Заменяет все найденные места на метки, чтобы замены не задевали друг друга
+function compose(){
+  const x=items.find(i=>i.id===$('#t-base').value);if(!x)return null;
+  const all=[...tf,...tc.filter(c=>c.find).map(c=>({re:new RegExp(reEsc(c.find),'g'),value:c.value}))];
+  const parts=[];let t=x.text.replace(/[-]/g,'');
+  all.forEach((f,i)=>{t=t.replace(f.re,m=>{parts.push({i,orig:m});return String.fromCharCode(0xe000+parts.length-1)})});
+  return {t,parts,all};
+}
+function buildText(html){
+  const c=compose();if(!c)return '';
+  const body=html?esc(c.t):c.t;
+  return body.replace(/[-]/g,ch=>{const p=c.parts[ch.charCodeAt(0)-0xe000];const v=c.all[p.i].value;
+    if(!html)return v||p.orig;
+    return v?'<mark>'+esc(v)+'</mark>':'<mark class="old">'+esc(p.orig)+'</mark>'});
+}
+function buildOut(){$('#t-out').innerHTML=items.length?buildText(true):'<span class="note">Пока нет жалоб для основы.</span>'}
+function renderStats(){
+  const w=items.filter(x=>x.res==='win').length,l=items.filter(x=>x.res==='lose').length,p=items.length-w-l;
+  const pct=w+l?Math.round(w*100/(w+l)):0;
+  $('#s-title').textContent=w+l?'Выиграно '+pct+'% закрытых жалоб':'Статистика';
+  $('#kpi').innerHTML=[['Всего',items.length],['Успех',w],['Неудача',l],['В работе',p]].map(([k,v],i)=>'<div'+(i===1?' class="hi"':'')+'><b>'+v+'</b>'+k+'</div>').join('');
+  const grp=k=>{const m={};items.forEach(x=>{const g=x[k]||'—';(m[g]=m[g]||{n:0,w:0,l:0}).n++;if(x.res==='win')m[g].w++;if(x.res==='lose')m[g].l++});return Object.entries(m).sort((a,b)=>b[1].n-a[1].n).slice(0,10)};
+  const bars=k=>grp(k).map(([g,s])=>{const r=s.w+s.l?Math.round(s.w*100/(s.w+s.l)):0;return '<div class="br"><span>'+esc(g)+' <small style="color:var(--mute)">('+s.n+')</small></span><i><s style="width:'+r+'%"></s></i><em>'+(s.w+s.l?r+'%':'—')+'</em></div>'}).join('')||'<p class="note">Нет данных</p>';
+  $('#s-topic').innerHTML=bars('topic');$('#s-opp').innerHTML=bars('opp');
+}
+function render(){renderFilters();renderList();renderDet();renderBase();renderStats()}
+
+// ---------- история версий и корзина ----------
+const ACT={edit:'до изменения',delete:'перед удалением',restore:'перед восстановлением'};
+const LBL={title:'название',topic:'тема',date:'дата',client:'за кого',opp:'против кого',contract:'контракт',dt:'номер ДТ',docs:'документы',res:'результат',notes:'заметки',text:'текст'};
+const fmtTime=s=>{const p=String(s).split('T');return fmtD(p[0])+(p[1]?' '+p[1].slice(0,5):'')};
+function diffWith(v,cur){
+  if(!cur)return '';
+  const ch=Object.keys(LBL).filter(k=>JSON.stringify(v[k]||'')!==JSON.stringify(cur[k]||''));
+  return ch.length?'Отличается от текущей: '+ch.map(k=>LBL[k]).join(', '):'Совпадает с текущей версией';
+}
+function versionHtml(h,cur){
+  const v=h.version;
+  return '<div class="hv"><b>'+esc(fmtTime(h.saved_at))+' · '+esc(ACT[h.action]||h.action)+'</b><small>'+esc(v.title)+' · '+(RES[v.res]||'')+'</small>'
+   +(cur!==undefined?'<br><small>'+esc(diffWith(v,cur))+'</small>':'')
+   +'<div class="acts"><button data-show="'+h.hid+'">Показать текст</button><button class="pri" data-restore="'+h.hid+'">Восстановить</button></div><pre hidden data-pre="'+h.hid+'">'+esc(v.text)+'</pre></div>';
+}
+async function apiGet(path){const r=await fetch(path);if(!r.ok)throw new Error(r.status);return r.json()}
+async function openHistory(x){
+  if(mode!=='server'){toast('История есть только в приложении');return}
+  $('#hist-n').textContent='«'+x.title+'». Версии хранятся 30 дней.';
+  $('#hist-l').innerHTML='<p class="note">Загружаю…</p>';openD($('#hist'));
+  try{const L=await apiGet('/api/complaints/'+encodeURIComponent(x.id)+'/history');
+    $('#hist-l').innerHTML=L.length?L.map(h=>versionHtml(h,x)).join(''):'<p class="note">Эту жалобу ещё не меняли — прежних версий нет.</p>'}
+  catch(e){$('#hist-l').innerHTML='<p class="note">Не удалось загрузить историю ('+esc(e.message)+')</p>'}
+}
+async function loadTrash(){
+  if(mode!=='server'){$('#trash').innerHTML='<p class="note">Доступно только в приложении.</p>';return}
+  try{const L=await apiGet('/api/trash');$('#trash').innerHTML=L.length?L.map(h=>versionHtml(h)).join(''):'<p class="note">Удалённых жалоб нет.</p>'}
+  catch(e){$('#trash').innerHTML='<p class="note">Не удалось загрузить ('+esc(e.message)+')</p>'}
+}
+async function restoreVersion(hid){
+  try{const r=await fetch('/api/history/'+hid+'/restore',{method:'POST'});if(!r.ok)throw new Error(r.status);
+    const c=await r.json();await reloadServer();sel=c.id;closeD($('#hist'));location.hash='#bank';render();toast('Восстановлено: '+c.title)}
+  catch(e){toast('Не удалось восстановить ('+e.message+')')}
+}
+function onVersionClick(e){
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.show){const pre=document.querySelector('[data-pre="'+b.dataset.show+'"]');pre.hidden=!pre.hidden;b.textContent=pre.hidden?'Показать текст':'Скрыть текст'}
+  if(b.dataset.restore)restoreVersion(b.dataset.restore);
+}
+$('#hist-l').addEventListener('click',onVersionClick);
+$('#trash').addEventListener('click',onVersionClick);
+$('#hist-x').onclick=()=>closeD($('#hist'));
+
+function route(){
+  const v=['bank','build','stats'].includes(location.hash.slice(1))?location.hash.slice(1):'bank';
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  document.querySelectorAll('nav a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(v==='stats'&&mode==='server'){loadTrash();$('#bk-note').textContent='Каждый день программа сама сохраняет копию всей базы в «Документы/Банк жалоб/Резервные копии» (последние 14 дней).'}
+}
+addEventListener('hashchange',route);
+
+function openEd(x){
+  editId=x&&x.id?x.id:null;
+  $('#ed-h').textContent=editId?'Редактировать жалобу':'Новая жалоба';
+  const d=x||{date:today(),res:'wait',docs:[]};
+  ['title','topic','date','client','opp','contract','dt','res','notes','text'].forEach(k=>$('#e-'+k).value=d[k]||(k==='res'?'wait':''));
+  const docs=d.docs||[];
+  $('#e-docs').innerHTML=DOCS.map((n,i)=>'<label><input type="checkbox" value="'+esc(n)+'" id="ed'+i+'"'+(docs.includes(n)?' checked':'')+'>'+esc(n)+'</label>').join('');
+  $('#e-docx').value=docs.filter(n=>!DOCS.includes(n)).join(', ');
+  openD($('#ed'))
+}
+$('#ed-f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const docs=[...document.querySelectorAll('#e-docs input:checked')].map(i=>i.value).concat($('#e-docx').value.split(',').map(s=>s.trim()).filter(Boolean));
+  const it=norm({id:editId||uid(),title:$('#e-title').value.trim(),topic:$('#e-topic').value.trim(),date:$('#e-date').value,client:$('#e-client').value.trim(),opp:$('#e-opp').value.trim(),contract:$('#e-contract').value.trim(),dt:$('#e-dt').value.trim(),docs,res:$('#e-res').value,notes:$('#e-notes').value.trim(),text:$('#e-text').value});
+  try{await put(it);sel=it.id;closeD($('#ed'));toast('Сохранено');if(mode==='cloud')render();location.hash='#bank'}catch(err){toast('Не удалось сохранить, попробуйте ещё раз')}
+});
+$('#ed-x').onclick=()=>closeD($('#ed'));
+$('#add').onclick=()=>openEd(null);
+
+$('#pager').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(!b||b.disabled)return;
+  page=+b.dataset.pg;sel=null;renderList.paging=true;renderList();renderList.paging=false;renderDet();$('#list').scrollIntoView({block:'nearest'})});
+$('#pg-size').value=String(per);
+$('#pg-size').addEventListener('change',e=>{per=+e.target.value;try{localStorage.setItem('zhb-per',String(per))}catch(x){}page=0;sel=null;renderList.paging=true;renderList();renderList.paging=false;renderDet()});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.card');if(b){sel=b.dataset.id;renderList();renderDet()}});
+$('#det').addEventListener('click',e=>{
+  const b=e.target.closest('button');const x=items.find(i=>i.id===sel);if(!b||!x)return;
+  if(b.dataset.res&&b.dataset.res!==x.res){put({...x,res:b.dataset.res}).then(()=>{toast('Результат: '+RES[b.dataset.res]);if(mode==='cloud')render()}).catch(()=>toast('Не удалось сохранить'));return}
+  const a=b.dataset.a;if(!a)return;
+  if(a==='copy')copy(x.text);
+  if(a==='word')toWord(x.text,x.dt,x.title);
+  if(a==='edit')openEd(x);
+  if(a==='use'){$('#t-base').value=x.id;buildFields();location.hash='#build';scrollTo(0,0)}
+  if(a==='hist')openHistory(x);
+  if(a==='del'){delId=x.id;$('#cf-t').textContent='«'+x.title+'» будет удалена. Вернуть её можно в течение 30 дней: «Статистика» → «Удалённые жалобы».';openD($('#cf'))}
+});
+$('#cf-ok').onclick=async()=>{try{await remove(delId);toast('Удалено')}catch(e){toast('Не удалось удалить')}closeD($('#cf'))};
+$('#cf-x').onclick=()=>closeD($('#cf'));
+
+$('#f-q').addEventListener('input',e=>{f.q=e.target.value;renderList();renderDet()});
+$('#f-num').addEventListener('input',e=>{f.num=e.target.value;renderList();renderDet()});
+['topic','client','opp','from','to'].forEach(k=>$('#f-'+k).addEventListener('change',e=>{f[k]=e.target.value;renderList();renderDet()}));
+$('#f-res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f.res=b.dataset.r;renderFilters();renderList();renderDet()});
+$('#f-docs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;f.docs=f.docs.includes(d)?f.docs.filter(x=>x!==d):[...f.docs,d];renderFilters();renderList();renderDet()});
+$('#f-reset').onclick=()=>{Object.assign(f,{q:'',num:'',topic:'',client:'',opp:'',res:'',docs:[],from:'',to:''});['q','num','topic','client','opp','from','to'].forEach(k=>$('#f-'+k).value='');render()};
+
+$('#t-base').addEventListener('change',()=>{buildFields()});
+$('#t-fields').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){tf[i].value=e.target.value;buildOut()}});
+$('#t-cust').addEventListener('input',e=>{const i=e.target.dataset.c;if(i!=null){tc[i][e.target.dataset.k]=e.target.value;buildOut()}});
+$('#t-cust').addEventListener('click',e=>{const i=e.target.dataset.x;if(i!=null){tc.splice(+i,1);renderCust();buildOut()}});
+let selText='';
+$('#t-add').addEventListener('mousedown',()=>{const s=getSelection();selText=s&&$('#t-out').contains(s.anchorNode)?String(s).trim().slice(0,300):''});
+$('#t-add').onclick=()=>{tc.push({find:selText,value:''});selText='';renderCust();buildOut();const inp=document.querySelector('#t-cust .cust:last-child input[data-k='+(tc[tc.length-1].find?'value':'find')+']');if(inp)inp.focus()};
+$('#t-copy').onclick=()=>copy(buildText(false));
+$('#t-word').onclick=()=>{const v=(tf.filter(f=>f.label==='Номер ДТ')[0]||{}).value;const x=items.filter(i=>i.id===$('#t-base').value)[0];toWord(buildText(false),v||(x?x.dt:''),x?x.title:'')};
+$('#t-save').onclick=()=>{const x=items.find(i=>i.id===$('#t-base').value);if(!x)return;
+  const val=l=>(tf.find(f=>f.label===l)||{}).value||'';
+  const dt=val('Номер ДТ'),cn=val('Номер контракта'),cd=val('Дата контракта');
+  let contract=x.contract;if(cn||cd){const [n,d]=x.contract.split(/\s+от\s+/);contract=(cn||n)+((cd||d)?' от '+(cd||d):'')}
+  const title=dt&&x.dt?x.title.replace(x.dt,dt):x.title+' (новая)';
+  openEd({...x,id:null,title,dt:dt||'',contract,date:today(),res:'wait',notes:'',text:buildText(false)})};
+
+$('#exp').onclick=()=>{ioMode='exp';$('#io-h').textContent='Экспорт';$('#io-n').textContent='Все жалобы одним блоком. Скопируйте и сохраните, например, в заметки или файл .json.';$('#io-t').value=JSON.stringify(items,null,1);$('#io-fl').hidden=true;$('#io-ok').textContent='Копировать';openD($('#io'))};
+$('#imp').onclick=()=>{ioMode='imp';$('#io-h').textContent='Импорт';$('#io-n').textContent='Вставьте блок, полученный через «Экспорт». Жалобы с теми же номерами обновятся, новые добавятся.';$('#io-t').value='';$('#io-fl').hidden=false;$('#io-ok').textContent='Добавить';openD($('#io'))};
+$('#io-file').addEventListener('change',async e=>{const fl=e.target.files[0];if(fl)$('#io-t').value=await fl.text()});
+$('#io-ok').onclick=async()=>{
+  if(ioMode==='exp'){copy($('#io-t').value);return}
+  let arr;try{arr=JSON.parse($('#io-t').value);if(!Array.isArray(arr))throw 0}catch(e){toast('Не получилось прочитать блок');return}
+  let n=0;for(const r of arr){try{await put(norm(r));n++}catch(e){}}
+  toast('Добавлено: '+n);closeD($('#io'));
+};
+$('#io-x').onclick=()=>closeD($('#io'));
+
+loadLocal();route();render();
+$('#st').textContent='Сохраняется в этом браузере. Пример содержимого для демонстрации: замените на свои жалобы.';
+
+(async()=>{
+  try{
+    const r=await fetch('/api/complaints');
+    if(r.ok){const arr=await r.json();if(Array.isArray(arr)){mode='server';items=arr.map(norm);sel=null;
+      $('#st').textContent='Сохраняется в базе на этом компьютере (complaints.db).';render();route();return}}
+  }catch(e){}
+  let d=null;try{d=await claude.use('db')}catch(e){}
+  if(!d){$('#st').textContent='Сохраняется только в этом браузере. Пять жалоб — примеры для демонстрации.';return}
+  db=d;
+  const tm=setTimeout(()=>{$('#st').textContent='Облако отвечает медленно, показываю данные этого браузера.'},10000);
+  try{
+    db.collection('complaints').onSnapshot(snap=>{
+      clearTimeout(tm);
+      if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
+      mode='cloud';items=snap.docs.map(s=>norm({...s.data(),id:s.id}));
+      $('#st').textContent='Сохраняется в облаке: изменения видны на любом устройстве. '+(items.some(x=>x.id[0]==='s'&&x.id.length===2)?'Жалобы с пометкой «пример» можно удалить.':'');
+      render();
+    },err=>{clearTimeout(tm);$('#st').textContent='Нет доступа к облаку, сохраняю в этом браузере.'});
+  }catch(e){clearTimeout(tm)}
+})();
+})();
+</script>
+</body>
+</html>

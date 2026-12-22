@@ -1,0 +1,24 @@
+# Private data: real complaints, backups and exports must never be committed
+*.db
+*.db-journal
+Резервные копии/
+Экспорт/
+
+# Python and virtual environments
+__pycache__/
+*.pyc
+.venv/
+.venv-intel/
+
+# PyInstaller output
+build/
+dist/
+*.spec
+
+# Local copies made while developing
+*.backup.*
+*.before-*.py
+
+# macOS and editor files
+.DS_Store
+.vscode/
