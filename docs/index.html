@@ -5,19 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Банк жалоб</title>
 <link rel="icon" type="image/png" href="icon.png">
-<meta name="claude:search" content="Рабочий банк шаблонов жалоб и претензий для логистики. Можно искать и фильтровать жалобы по теме, дате, компаниям, номеру контракта, документам и результату, открыть полный текст, скопировать его и собрать новую жалобу, заполнив поля шаблона. Есть статистика успеха по темам и компаниям. Строгий светлый интерфейс с чёрной шапкой и жёлтым акцентом, похож на картотеку или CRM.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#fff;--ink:#111;--mute:#5f5f5b;--pan:#ececea;--line:#d8d8d4;--acc:#f5d90a;--acc-ink:#141413;--bar:#18181b;--win:#1d6b3a;--lose:#b3261e}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a19;--ink:#ececea;--mute:#a3a39e;--pan:#252524;--line:#3a3a38;--bar:#0d0d0c;--win:#6fcf8f;--lose:#ff8a80}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#1a1a19;--ink:#ececea;--mute:#a3a39e;--pan:#252524;--line:#3a3a38;--bar:#0d0d0c;--win:#6fcf8f;--lose:#ff8a80}
-:root[data-theme=light]{color-scheme:light}
-:root[data-palette=blue]{--acc:#7dd3fc;--acc-ink:#0c1f33;--bar:#16243b}
-:root[data-palette=sage]{--acc:#6ee7b7;--acc-ink:#07261c;--bar:#162923}
-:root[data-palette=teal]{--acc:#5eead4;--acc-ink:#082428;--bar:#132a2e}
-:root[data-palette=indigo]{--acc:#a5b4fc;--acc-ink:#16132b;--bar:#1e1b38}
-:root[data-palette=sand]{--acc:#f6ad7b;--acc-ink:#24160e;--bar:#2a201b}
+:root{color-scheme:light;--bg:#fff;--ink:#111;--mute:#5a5a56;--pan:#f1f1ef;--line:#d5d5d0;--acc:#f5c800;--acc-ink:#111;--acc-hdr:#ffe135;--bar:#141413;--win:#15803d;--lose:#b91c1c}
+:root[data-theme=dark]{color-scheme:dark;--bg:#161615;--ink:#f0f0ec;--mute:#a3a39e;--pan:#232321;--line:#3a3a37;--acc:#facc15;--acc-ink:#111;--acc-hdr:#facc15;--bar:#0d0d0c;--win:#4ade80;--lose:#f87171}
+:root[data-palette=cream]{--bg:#faf9f5;--ink:#1f1e1d;--mute:#66625a;--pan:#f0eee6;--line:#dbd7cb;--acc:#b3502e;--acc-ink:#fff;--acc-hdr:#e88968;--bar:#24211e}
+:root[data-theme=dark][data-palette=cream]{--bg:#1e1d1a;--ink:#eceae3;--mute:#a8a298;--pan:#2a2824;--line:#3f3c36;--acc:#e28160;--acc-ink:#1c120e;--acc-hdr:#e28160;--bar:#151412}
+:root[data-palette=blue]{--acc:#1d4ed8;--acc-ink:#fff;--acc-hdr:#60a5fa;--bar:#0f1d36}
+:root[data-theme=dark][data-palette=blue]{--acc:#60a5fa;--acc-ink:#081529;--acc-hdr:#60a5fa;--bar:#0a1324}
+:root[data-palette=emerald]{--acc:#047857;--acc-ink:#fff;--acc-hdr:#34d399;--bar:#0d261f}
+:root[data-theme=dark][data-palette=emerald]{--acc:#34d399;--acc-ink:#042118;--acc-hdr:#34d399;--bar:#081a15}
+:root[data-palette=indigo]{--acc:#5b21b6;--acc-ink:#fff;--acc-hdr:#a78bfa;--bar:#1a1536}
+:root[data-theme=dark][data-palette=indigo]{--acc:#a78bfa;--acc-ink:#160d2e;--acc-hdr:#a78bfa;--bar:#110e24}
+:root[data-palette=crimson]{--acc:#be123c;--acc-ink:#fff;--acc-hdr:#fb7185;--bar:#2b1019}
+:root[data-theme=dark][data-palette=crimson]{--acc:#fb7185;--acc-ink:#2b0712;--acc-hdr:#fb7185;--bar:#1b090f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
 h1,h2,h3{line-height:1.1;margin:0;font-weight:600}
@@ -33,7 +35,7 @@ mark{background:var(--acc);color:var(--acc-ink);border-radius:3px;padding:0 2px}
 </head>
 <body>
 <script>
-(function(){try{var t=localStorage.getItem('zhb-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);var p=localStorage.getItem('zhb-palette');if(p&&p!=='yellow')document.documentElement.setAttribute('data-palette',p);}catch(e){}})();
+(function(){try{var t=localStorage.getItem('zhb-theme');if(t!=='dark'&&t!=='light')t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t);var p=localStorage.getItem('zhb-palette');var valid=['yellow','cream','blue','emerald','indigo','crimson'];if(p&&p!=='yellow'&&valid.indexOf(p)>=0)document.documentElement.setAttribute('data-palette',p);}catch(e){}})();
 // Если что-то сломается, причина появится в строке под заголовком, а не будет тихо
 (function(){var d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;gap:1px;position:absolute';d.appendChild(document.createElement('div'));d.appendChild(document.createElement('div'));document.documentElement.appendChild(d);if(d.scrollHeight!==1)document.documentElement.className+=' nogap';d.parentNode.removeChild(d)})();
 window.addEventListener('error',function(e){var s=document.getElementById('st');if(s)s.textContent='Ошибка на странице: '+(e.message||e)+' (строка '+(e.lineno||'?')+')';});
@@ -44,7 +46,7 @@ window.addEventListener('unhandledrejection',function(e){var s=document.getEleme
 header{background:var(--bar);color:#f4f4f2}
 header .in{max-width:1400px;margin:auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
 header h1{font-size:28px;margin-right:auto}
-header h1 span{color:var(--acc)}
+header h1 span{color:var(--acc-hdr)}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:#f4f4f2;text-decoration:none;padding:10px 14px;border-radius:6px;min-height:44px;display:flex;align-items:center}
 nav a[aria-current]{background:var(--acc);color:var(--acc-ink);font-weight:600}
@@ -65,12 +67,12 @@ header .st{font-size:13px;color:#b9b9b4;width:100%}
     <a href="#stats" data-v="stats">Статистика</a>
   </nav>
   <div class="pal" id="pal" role="group" aria-label="Цветовая схема">
-    <button type="button" data-p="yellow" title="Классика (жёлтый и графит)" aria-label="Классика (жёлтый и графит)" style="background:linear-gradient(135deg,#18181b 50%,#f5d90a 50%)"></button>
-    <button type="button" data-p="blue" title="Спокойный синий" aria-label="Спокойный синий" style="background:linear-gradient(135deg,#16243b 50%,#7dd3fc 50%)"></button>
-    <button type="button" data-p="sage" title="Шалфей (зелёный)" aria-label="Шалфей (зелёный)" style="background:linear-gradient(135deg,#162923 50%,#6ee7b7 50%)"></button>
-    <button type="button" data-p="teal" title="Морская волна" aria-label="Морская волна" style="background:linear-gradient(135deg,#132a2e 50%,#5eead4 50%)"></button>
-    <button type="button" data-p="indigo" title="Мягкий индиго" aria-label="Мягкий индиго" style="background:linear-gradient(135deg,#1e1b38 50%,#a5b4fc 50%)"></button>
-    <button type="button" data-p="sand" title="Тёплый песок (мокко)" aria-label="Тёплый песок (мокко)" style="background:linear-gradient(135deg,#2a201b 50%,#f6ad7b 50%)"></button>
+    <button type="button" data-p="yellow" title="Классика (жёлтый)" aria-label="Классика (жёлтый)" style="background:linear-gradient(135deg,#141413 50%,#f5c800 50%)"></button>
+    <button type="button" data-p="cream" title="Кремовый (Claude)" aria-label="Кремовый (Claude)" style="background:linear-gradient(135deg,#f0eee6 50%,#c96442 50%)"></button>
+    <button type="button" data-p="blue" title="Кобальт (синий)" aria-label="Кобальт (синий)" style="background:linear-gradient(135deg,#0f1d36 50%,#2563eb 50%)"></button>
+    <button type="button" data-p="emerald" title="Изумруд (зелёный)" aria-label="Изумруд (зелёный)" style="background:linear-gradient(135deg,#0d261f 50%,#059669 50%)"></button>
+    <button type="button" data-p="indigo" title="Индиго (фиолетовый)" aria-label="Индиго (фиолетовый)" style="background:linear-gradient(135deg,#1a1536 50%,#6d28d9 50%)"></button>
+    <button type="button" data-p="crimson" title="Бордо (рубин)" aria-label="Бордо (рубин)" style="background:linear-gradient(135deg,#2b1019 50%,#e11d48 50%)"></button>
   </div>
   <button type="button" class="thbtn" id="lang-btn" title="Switch language / Сменить язык" aria-label="Switch language">EN</button>
   <button type="button" class="thbtn" id="theme-btn" aria-label="Переключить тему"></button>
@@ -157,6 +159,33 @@ main{max-width:1400px;margin:auto;padding:20px}
 #t-out .old{background:none;outline:2px dashed var(--acc);outline-offset:1px;color:inherit}
 #t-out mark{font-weight:600}
 .sec{font-size:15px;font-weight:600;margin:18px 0 0}
+#t-out{user-select:text;-webkit-user-select:text;cursor:text}
+#t-out .cur-mark{outline:3px solid var(--ink)!important;outline-offset:2px;box-shadow:0 0 0 4px var(--acc)}
+.tbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:10px}
+.tnav,.tmode{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tnav span{font-size:13px;color:var(--mute);white-space:nowrap}
+.tnav b{font-size:13px;color:var(--ink)}
+.tbar button{min-height:34px;padding:4px 10px;font-size:13px;border-color:var(--line)}
+.tbar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tbar button:disabled{opacity:.38;cursor:default}
+.ch-list{background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;max-height:240px;overflow:auto;display:grid}
+.ch-list[hidden]{display:none!important}
+.ch-row{text-align:left;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 12px;min-height:0;display:grid;gap:3px;background:var(--bg);font-weight:400}
+.ch-row:last-child{border-bottom:0}
+.ch-row:hover{background:var(--pan)}
+.ch-row[aria-current=true]{background:var(--pan);box-shadow:inset 4px 0 0 var(--acc)}
+.ch-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
+.ch-tag{display:inline-block;padding:1px 6px;border-radius:4px;font-weight:600;font-size:11px}
+.ch-tag.done{background:var(--acc);color:var(--acc-ink)}
+.ch-tag.todo{border:1px dashed var(--acc);color:var(--ink)}
+.ch-ctx{font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+.ch-ctx del{color:var(--mute);text-decoration:line-through;margin-right:4px}
+.ch-ctx ins{text-decoration:none;background:var(--acc);color:var(--acc-ink);border-radius:3px;padding:0 3px;font-weight:600}
+#t-out.paged{background:transparent;padding:0;display:grid;gap:18px;max-height:none;overflow:visible}
+.doc-page{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:34px 38px 22px;box-shadow:0 2px 12px rgba(0,0,0,.08);min-height:460px;display:flex;flex-direction:column;justify-content:space-between}
+.doc-page-body{white-space:pre-wrap;font-size:15px;line-height:1.6}
+.doc-page-ft{margin-top:22px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);text-align:right;user-select:none;-webkit-user-select:none}
+
 </style>
 <section class="view" id="v-build" hidden>
   <div>
@@ -171,6 +200,20 @@ main{max-width:1400px;margin:auto;padding:20px}
     <div class="hint">Пунктиром в тексте отмечено то, что ещё осталось от старой жалобы, жёлтым — уже заменённое. Чтобы заменить другой фрагмент, выделите его в тексте справа и нажмите «+ Добавить замену».</div>
   </div>
   <div>
+    <div class="tbar" id="tbar">
+      <div class="tnav">
+        <span id="t-stat"></span>
+        <button type="button" id="t-prev" aria-label="Предыдущее место">↑</button>
+        <b id="t-pos">0 / 0</b>
+        <button type="button" id="t-next" aria-label="Следующее место">↓</button>
+        <button type="button" id="t-list-btn" aria-pressed="false">Список</button>
+      </div>
+      <div class="tmode" role="group" aria-label="Вид документа">
+        <button type="button" data-dv="flow" aria-pressed="true" id="dv-flow">Сплошной</button>
+        <button type="button" data-dv="pages" aria-pressed="false" id="dv-pages">Страничками</button>
+      </div>
+    </div>
+    <div class="ch-list" id="t-chlist" hidden></div>
     <div class="txt" id="t-out" style="max-height:none;min-height:300px"></div>
     <div class="acts">
       <button class="pri" id="t-copy">Копировать текст</button>
@@ -350,7 +393,7 @@ const I18N={
     resSet:'Результат: ',restored:'Восстановлено: ',restoreFail:'Не удалось восстановить',
     impBad:'Не получилось прочитать блок',impAdded:'Добавлено: ',loadFail:'Не удалось загрузить',
     themeLight:'☀ Светлая',themeDark:'☾ Тёмная',themeLightTitle:'Включить светлую тему',themeDarkTitle:'Включить тёмную тему',
-    palNames:{yellow:'Классика (жёлтый и графит)',blue:'Спокойный синий',sage:'Шалфей (зелёный)',teal:'Морская волна',indigo:'Мягкий индиго',sand:'Тёплый песок (мокко)'},
+    palNames:{yellow:'Классика (жёлтый)',cream:'Кремовый (Claude)',blue:'Кобальт (синий)',emerald:'Изумруд (зелёный)',indigo:'Индиго (фиолетовый)',crimson:'Бордо (рубин)'},dvFlow:'Сплошной',dvPages:'Страничками',pageOf:(i,n)=>'Стр. '+i+' из '+n,chListBtn:n=>'Список ('+n+')',chStat:(d,t)=>t?('Заменено: '+d+' из '+t):'Замен нет',chDone:'Заменено',chTodo:'Осталось',chEmpty:'В тексте нет найденных мест для замены.',chPrev:'Предыдущее место',chNext:'Следующее место',
     stLocal:'Демо-режим: данные сохраняются только в вашем браузере. Пять жалоб — примеры для демонстрации (экспорт в Word, история версий и корзина работают в локальном приложении).',
     stServer:'Сохраняется в базе на этом компьютере (complaints.db).',
     stCloud:'Сохраняется в облаке: изменения видны на любом устройстве.',
@@ -424,7 +467,7 @@ const I18N={
     resSet:'Outcome: ',restored:'Restored: ',restoreFail:'Could not restore',
     impBad:'Could not parse JSON block',impAdded:'Imported: ',loadFail:'Could not load',
     themeLight:'☀ Light',themeDark:'☾ Dark',themeLightTitle:'Switch to light theme',themeDarkTitle:'Switch to dark theme',
-    palNames:{yellow:'Classic (Yellow & Graphite)',blue:'Calm Blue',sage:'Sage Green',teal:'Ocean Teal',indigo:'Soft Indigo',sand:'Warm Sand (Mocha)'},
+    palNames:{yellow:'Classic (Yellow)',cream:'Warm Cream (Claude)',blue:'Cobalt Blue',emerald:'Emerald Green',indigo:'Deep Indigo',crimson:'Crimson'},dvFlow:'Continuous',dvPages:'Pages',pageOf:(i,n)=>'Page '+i+' of '+n,chListBtn:n=>'List ('+n+')',chStat:(d,t)=>t?('Replaced: '+d+' of '+t):'No matches',chDone:'Replaced',chTodo:'Remaining',chEmpty:'No replacement spots found in the text.',chPrev:'Previous match',chNext:'Next match',
     stLocal:'Demo mode: data is stored locally in your browser. Five sample complaints are loaded for demonstration (Word export, version history and trash work in the desktop app).',
     stServer:'Saved locally in SQLite database (complaints.db).',
     stCloud:'Saved in the cloud: changes sync across devices.',
@@ -589,6 +632,10 @@ function applyLang(){
   $('#sel-copy').textContent=T('copySelBtn');
   const pn=T('palNames');
   document.querySelectorAll('#pal button[data-p]').forEach(b=>{const n=pn[b.dataset.p];if(n){b.title=n;b.setAttribute('aria-label',n)}});
+  $('#dv-flow').textContent=T('dvFlow');
+  $('#dv-pages').textContent=T('dvPages');
+  $('#t-prev').title=T('chPrev');$('#t-prev').setAttribute('aria-label',T('chPrev'));
+  $('#t-next').title=T('chNext');$('#t-next').setAttribute('aria-label',T('chNext'));
   syncThemeBtn();
   updateStatus();
 }
@@ -682,21 +729,117 @@ function buildFields(){
 function renderCust(){
   $('#t-cust').innerHTML=tc.length?tc.map((c,i)=>'<div class="cust"><input data-c="'+i+'" data-k="find" aria-label="'+esc(T('custFind'))+'" placeholder="'+esc(T('custFind'))+'" value="'+esc(c.find)+'"><input data-c="'+i+'" data-k="value" aria-label="'+esc(T('custVal'))+'" placeholder="'+esc(T('custVal'))+'" value="'+esc(c.value)+'"><button data-x="'+i+'" aria-label="'+esc(T('custRm'))+'">×</button></div>').join(''):'<p class="note" style="margin:0">'+esc(T('custNone'))+'</p>';
 }
+let docView='flow',curMark=-1,chListOpen=false,lastMarks=[];
+try{const dv=localStorage.getItem('zhb-docview');if(dv==='flow'||dv==='pages')docView=dv}catch(e){}
+function syncDocView(){
+  $('#dv-flow').setAttribute('aria-pressed',String(docView==='flow'));
+  $('#dv-pages').setAttribute('aria-pressed',String(docView==='pages'));
+}
 function compose(){
   const x=items.find(i=>i.id===$('#t-base').value);if(!x)return null;
-  const all=[...tf,...tc.filter(c=>c.find).map(c=>({re:new RegExp(reEsc(c.find),'g'),value:c.value}))];
+  const all=[...tf,...tc.filter(c=>c.find).map(c=>({label:c.find,re:new RegExp(reEsc(c.find),'g'),value:c.value}))];
   const parts=[];let t=x.text.replace(/[\ue000-\uf8ff]/g,'');
-  all.forEach((f,i)=>{t=t.replace(f.re,m=>{parts.push({i,orig:m});return String.fromCharCode(0xe000+parts.length-1)})});
-  return {t,parts,all};
+  all.forEach((f,i)=>{t=t.replace(f.re,m=>{parts.push({i,orig:m,label:f.label||m});return String.fromCharCode(0xe000+parts.length-1)})});
+  // Sort order of occurrences as they actually appear in the text
+  const ordered=[];
+  let pos=0;
+  for(let k=0;k<t.length;k++){
+    const code=t.charCodeAt(k);
+    if(code>=0xe000&&code<=0xf8ff){
+      const idx=code-0xe000;
+      const p=parts[idx];
+      const v=all[p.i].value;
+      const before=t.slice(Math.max(0,k-26),k).replace(/[\ue000-\uf8ff]/g,'…').replace(/\s+/g,' ');
+      const after=t.slice(k+1,k+27).replace(/[\ue000-\uf8ff]/g,'…').replace(/\s+/g,' ');
+      ordered.push({mi:pos,idx,label:p.label,orig:p.orig,val:v,done:!!v,before,after});
+      p.mi=pos++;
+    }
+  }
+  return {t,parts,all,ordered};
+}
+function renderSegmentHtml(seg,c){
+  return esc(seg).replace(/[\ue000-\uf8ff]/g,ch=>{
+    const p=c.parts[ch.charCodeAt(0)-0xe000];
+    const v=c.all[p.i].value;
+    const mi=p.mi!=null?p.mi:0;
+    const cur=mi===curMark?' cur-mark':'';
+    return v?'<mark data-mi="'+mi+'" class="'+cur.trim()+'">'+esc(v)+'</mark>':'<mark data-mi="'+mi+'" class="old'+cur+'">'+esc(p.orig)+'</mark>';
+  });
+}
+function splitPages(t){
+  const paras=t.split('\n');
+  const pages=[];let cur=[],lines=0;
+  const MAX_LINES=34;
+  for(const ln of paras){
+    const est=Math.max(1,Math.ceil((ln.length||1)/68));
+    if(cur.length&&lines+est>MAX_LINES){pages.push(cur.join('\n'));cur=[ln];lines=est}
+    else{cur.push(ln);lines+=est}
+  }
+  if(cur.length)pages.push(cur.join('\n'));
+  return pages.length?pages:[''];
 }
 function buildText(html){
   const c=compose();if(!c)return '';
-  const body=html?esc(c.t):c.t;
-  return body.replace(/[\ue000-\uf8ff]/g,ch=>{const p=c.parts[ch.charCodeAt(0)-0xe000];const v=c.all[p.i].value;
-    if(!html)return v||p.orig;
-    return v?'<mark>'+esc(v)+'</mark>':'<mark class="old">'+esc(p.orig)+'</mark>'});
+  if(!html){
+    return c.t.replace(/[\ue000-\uf8ff]/g,ch=>{const p=c.parts[ch.charCodeAt(0)-0xe000];return c.all[p.i].value||p.orig});
+  }
+  return renderSegmentHtml(c.t,c);
 }
-function buildOut(){$('#t-out').innerHTML=items.length?buildText(true):'<span class="note">'+esc(T('emptyBuild'))+'</span>'}
+function renderChList(){
+  const box=$('#t-chlist');
+  box.hidden=!chListOpen;
+  $('#t-list-btn').setAttribute('aria-pressed',String(chListOpen));
+  if(!chListOpen)return;
+  if(!lastMarks.length){box.innerHTML='<p class="note" style="padding:10px 12px;margin:0">'+esc(T('chEmpty'))+'</p>';return}
+  box.innerHTML=lastMarks.map(m=>{
+    const ctx=(m.before?'…'+esc(m.before):'')+(m.done?'<del>'+esc(m.orig)+'</del><ins>'+esc(m.val)+'</ins>':'<b>'+esc(m.orig)+'</b>')+(m.after?esc(m.after)+'…':'');
+    return '<button type="button" class="ch-row" data-jump="'+m.mi+'"'+(m.mi===curMark?' aria-current="true"':'')+'>'
+      +'<span class="ch-top"><span class="ch-tag '+(m.done?'done':'todo')+'">'+esc(m.done?T('chDone'):T('chTodo'))+'</span><span>#'+(m.mi+1)+' · '+esc(m.label)+'</span></span>'
+      +'<span class="ch-ctx">'+ctx+'</span></button>';
+  }).join('');
+}
+function jumpToMark(idx){
+  if(!lastMarks.length)return;
+  curMark=((idx%lastMarks.length)+lastMarks.length)%lastMarks.length;
+  $('#t-pos').textContent=(curMark+1)+' / '+lastMarks.length;
+  document.querySelectorAll('#t-out mark.cur-mark').forEach(el=>el.classList.remove('cur-mark'));
+  const target=document.querySelector('#t-out mark[data-mi="'+curMark+'"]');
+  if(target){
+    target.classList.add('cur-mark');
+    target.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  renderChList();
+}
+function buildOut(){
+  const out=$('#t-out');
+  syncDocView();
+  if(!items.length){
+    lastMarks=[];curMark=-1;
+    out.classList.remove('paged');
+    out.innerHTML='<span class="note">'+esc(T('emptyBuild'))+'</span>';
+    $('#t-stat').textContent=T('chStat')(0,0);$('#t-pos').textContent='0 / 0';
+    $('#t-list-btn').textContent=T('chListBtn')(0);
+    $('#t-prev').disabled=true;$('#t-next').disabled=true;
+    renderChList();return;
+  }
+  const c=compose();
+  lastMarks=c?c.ordered:[];
+  if(curMark>=lastMarks.length)curMark=lastMarks.length-1;
+  const doneCnt=lastMarks.filter(m=>m.done).length;
+  $('#t-stat').textContent=T('chStat')(doneCnt,lastMarks.length);
+  $('#t-pos').textContent=lastMarks.length?((curMark>=0?curMark+1:0)+' / '+lastMarks.length):'0 / 0';
+  $('#t-list-btn').textContent=T('chListBtn')(lastMarks.length);
+  $('#t-prev').disabled=!lastMarks.length;$('#t-next').disabled=!lastMarks.length;
+  if(docView==='pages'){
+    out.classList.add('paged');
+    const pgs=splitPages(c.t);
+    out.innerHTML=pgs.map((pg,i)=>'<div class="doc-page"><div class="doc-page-body">'+renderSegmentHtml(pg,c)+'</div><div class="doc-page-ft">'+esc(T('pageOf')(i+1,pgs.length))+'</div></div>').join('');
+  }else{
+    out.classList.remove('paged');
+    out.innerHTML=renderSegmentHtml(c.t,c);
+  }
+  renderChList();
+}
 function renderStats(){
   const w=items.filter(x=>x.res==='win').length,l=items.filter(x=>x.res==='lose').length,p=items.length-w-l;
   const pct=w+l?Math.round(w*100/(w+l)):0;
@@ -831,8 +974,10 @@ function checkSelCopy(){
   const s=window.getSelection();
   if(!s||s.isCollapsed||!s.rangeCount){hideSelCopy();return}
   const text=String(s).trim();
-  const det=$('#det');
-  if(!text||!det||!det.contains(s.anchorNode)||!det.contains(s.focusNode)){hideSelCopy();return}
+  const det=$('#det'),tout=$('#t-out');
+  const inDet=det&&det.contains(s.anchorNode)&&det.contains(s.focusNode);
+  const inOut=tout&&tout.contains(s.anchorNode)&&tout.contains(s.focusNode);
+  if(!text||(!inDet&&!inOut)){hideSelCopy();return}
   if(s.anchorNode.parentElement&&s.anchorNode.parentElement.closest('button')){hideSelCopy();return}
   const rect=s.getRangeAt(0).getBoundingClientRect();
   if(!rect.width&&!rect.height){hideSelCopy();return}
@@ -875,7 +1020,12 @@ $('#f-res').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#f-docs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;f.docs=f.docs.includes(d)?f.docs.filter(x=>x!==d):[...f.docs,d];renderFilters();renderList();renderDet()});
 $('#f-reset').onclick=()=>{Object.assign(f,{q:'',num:'',topic:'',client:'',opp:'',res:'',docs:[],from:'',to:''});['q','num','topic','client','opp','from','to'].forEach(k=>$('#f-'+k).value='');render()};
 
-$('#t-base').addEventListener('change',()=>{buildFields()});
+$('#t-base').addEventListener('change',()=>{curMark=-1;buildFields()});
+$('#t-prev').onclick=()=>jumpToMark(curMark<=0?lastMarks.length-1:curMark-1);
+$('#t-next').onclick=()=>jumpToMark(curMark<0?0:curMark+1);
+$('#t-list-btn').onclick=()=>{chListOpen=!chListOpen;renderChList()};
+$('#t-chlist').addEventListener('click',e=>{const r=e.target.closest('button[data-jump]');if(r)jumpToMark(+r.dataset.jump)});
+$('#tbar').addEventListener('click',e=>{const b=e.target.closest('button[data-dv]');if(!b)return;docView=b.dataset.dv;try{localStorage.setItem('zhb-docview',docView)}catch(err){}buildOut()});
 $('#t-fields').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){tf[i].value=e.target.value;buildOut()}});
 $('#t-cust').addEventListener('input',e=>{const i=e.target.dataset.c;if(i!=null){tc[i][e.target.dataset.k]=e.target.value;buildOut()}});
 $('#t-cust').addEventListener('click',e=>{const i=e.target.dataset.x;if(i!=null){tc.splice(+i,1);renderCust();buildOut()}});
