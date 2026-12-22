@@ -9,15 +9,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#fff;--ink:#111;--mute:#5f5f5b;--pan:#ececea;--line:#d8d8d4;--acc:#ffe600;--acc-ink:#111;--bar:#111;--win:#1d6b3a;--lose:#b3261e}
+:root{color-scheme:light dark;--bg:#fff;--ink:#111;--mute:#5f5f5b;--pan:#ececea;--line:#d8d8d4;--acc:#f5d90a;--acc-ink:#141413;--bar:#18181b;--win:#1d6b3a;--lose:#b3261e}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1a19;--ink:#ececea;--mute:#a3a39e;--pan:#252524;--line:#3a3a38;--bar:#0d0d0c;--win:#6fcf8f;--lose:#ff8a80}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#1a1a19;--ink:#ececea;--mute:#a3a39e;--pan:#252524;--line:#3a3a38;--bar:#0d0d0c;--win:#6fcf8f;--lose:#ff8a80}
 :root[data-theme=light]{color-scheme:light}
-:root[data-palette=blue]{--acc:#3b82f6;--acc-ink:#fff;--bar:#102342}
-:root[data-palette=green]{--acc:#10b981;--acc-ink:#052e1e;--bar:#102a22}
-:root[data-palette=orange]{--acc:#f97316;--acc-ink:#111;--bar:#2c1810}
-:root[data-palette=purple]{--acc:#8b5cf6;--acc-ink:#fff;--bar:#1f1638}
-:root[data-palette=rose]{--acc:#f43f5e;--acc-ink:#fff;--bar:#2d121d}
+:root[data-palette=blue]{--acc:#7dd3fc;--acc-ink:#0c1f33;--bar:#16243b}
+:root[data-palette=sage]{--acc:#6ee7b7;--acc-ink:#07261c;--bar:#162923}
+:root[data-palette=teal]{--acc:#5eead4;--acc-ink:#082428;--bar:#132a2e}
+:root[data-palette=indigo]{--acc:#a5b4fc;--acc-ink:#16132b;--bar:#1e1b38}
+:root[data-palette=sand]{--acc:#f6ad7b;--acc-ink:#24160e;--bar:#2a201b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
 h1,h2,h3{line-height:1.1;margin:0;font-weight:600}
@@ -48,11 +48,11 @@ header h1 span{color:var(--acc)}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav a{color:#f4f4f2;text-decoration:none;padding:10px 14px;border-radius:6px;min-height:44px;display:flex;align-items:center}
 nav a[aria-current]{background:var(--acc);color:var(--acc-ink);font-weight:600}
-header .pal{display:flex;align-items:center;gap:6px}
-header .pal button{width:24px;height:24px;min-height:24px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.35);transition:transform .15s,border-color .15s}
-header .pal button:hover{border-color:#fff;transform:scale(1.1)}
-header .pal button[aria-pressed=true]{border-color:#fff;transform:scale(1.15);box-shadow:0 0 0 2px rgba(255,255,255,.25)}
-.nogap .pal>*{margin:0 6px 0 0}
+header .pal{display:flex;align-items:center;gap:8px}
+header .pal button{width:22px;height:22px;min-height:22px;padding:0;border:0;border-radius:50%;flex-shrink:0;appearance:none;-webkit-appearance:none;background-clip:border-box;background-origin:border-box;box-shadow:inset 0 0 0 1px rgba(255,255,255,.38);transition:transform .15s,box-shadow .15s}
+header .pal button:hover{transform:scale(1.12);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}
+header .pal button[aria-pressed=true]{transform:scale(1.08);box-shadow:0 0 0 2px var(--bar),0 0 0 3.5px #fff}
+.nogap .pal>*{margin:0 8px 0 0}
 header .thbtn{background:transparent;color:#f4f4f2;border-color:rgba(255,255,255,.32);padding:9px 12px}
 header .thbtn:hover{border-color:#f4f4f2}
 header .st{font-size:13px;color:#b9b9b4;width:100%}
@@ -65,12 +65,12 @@ header .st{font-size:13px;color:#b9b9b4;width:100%}
     <a href="#stats" data-v="stats">Статистика</a>
   </nav>
   <div class="pal" id="pal" role="group" aria-label="Цветовая схема">
-    <button type="button" data-p="yellow" title="Жёлтый и чёрный" aria-label="Жёлтый и чёрный" style="background:linear-gradient(135deg,#111 50%,#ffe600 50%)"></button>
-    <button type="button" data-p="blue" title="Синий" aria-label="Синий" style="background:linear-gradient(135deg,#102342 50%,#3b82f6 50%)"></button>
-    <button type="button" data-p="green" title="Зелёный" aria-label="Зелёный" style="background:linear-gradient(135deg,#102a22 50%,#10b981 50%)"></button>
-    <button type="button" data-p="orange" title="Оранжевый" aria-label="Оранжевый" style="background:linear-gradient(135deg,#2c1810 50%,#f97316 50%)"></button>
-    <button type="button" data-p="purple" title="Фиолетовый" aria-label="Фиолетовый" style="background:linear-gradient(135deg,#1f1638 50%,#8b5cf6 50%)"></button>
-    <button type="button" data-p="rose" title="Розовый" aria-label="Розовый" style="background:linear-gradient(135deg,#2d121d 50%,#f43f5e 50%)"></button>
+    <button type="button" data-p="yellow" title="Классика (жёлтый и графит)" aria-label="Классика (жёлтый и графит)" style="background:linear-gradient(135deg,#18181b 50%,#f5d90a 50%)"></button>
+    <button type="button" data-p="blue" title="Спокойный синий" aria-label="Спокойный синий" style="background:linear-gradient(135deg,#16243b 50%,#7dd3fc 50%)"></button>
+    <button type="button" data-p="sage" title="Шалфей (зелёный)" aria-label="Шалфей (зелёный)" style="background:linear-gradient(135deg,#162923 50%,#6ee7b7 50%)"></button>
+    <button type="button" data-p="teal" title="Морская волна" aria-label="Морская волна" style="background:linear-gradient(135deg,#132a2e 50%,#5eead4 50%)"></button>
+    <button type="button" data-p="indigo" title="Мягкий индиго" aria-label="Мягкий индиго" style="background:linear-gradient(135deg,#1e1b38 50%,#a5b4fc 50%)"></button>
+    <button type="button" data-p="sand" title="Тёплый песок (мокко)" aria-label="Тёплый песок (мокко)" style="background:linear-gradient(135deg,#2a201b 50%,#f6ad7b 50%)"></button>
   </div>
   <button type="button" class="thbtn" id="theme-btn" aria-label="Переключить тему"></button>
   <button class="pri" id="add">+ Новая жалоба</button>
